@@ -22,6 +22,7 @@ Create a new `jros2GenTask` Gradle Task in your project and configure it:
 tasks.register<jros2GenTask>("generateMyMessages") {
     // The directory of your ROS 2 package (should contain a package.xml file)
     packageDir = projectDir.resolve("my_pkg").absolutePath
+
     // The directory where jros2GenTask will copy the generated Java files
     outputDir = layout.buildDirectory.get().dir("my_pkg").toString()
 }
