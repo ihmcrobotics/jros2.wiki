@@ -27,3 +27,26 @@ tasks.register<jros2GenTask>("generateMyMessages") {
     outputDir = layout.buildDirectory.get().dir("my_pkg").toString()
 }
 ```
+
+## Advanced configuration
+
+**CustomMessage.msg**
+```
+Point32 pos_3d
+uint8 some_other_data
+```
+
+**build.gradle.kts**
+```
+tasks.register<jros2GenTask>("generateMyMessages") {
+    packageDir = projectDir.resolve("my_pkg").absolutePath
+    outputDir = layout.buildDirectory.get().dir("my_pkg").toString()
+
+    typeToClass = mapOf("Point32" to "com.example.MyPoint32Implementation")
+}
+```
+
+**MyPoint32Implementation.java**
+```
+// TODO:
+```
