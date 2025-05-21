@@ -1,1 +1,24 @@
-TODO
+Publishers allow you to send data to [Subscriptions](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions) on the same topic and domain ID.
+
+### Creating a ROS2Publisher
+Creating a ROS2Publisher requires a [ROS2Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes) and ROS2Topic. The publisher is typed with the message type of the ROS2Topic.
+```
+ROS2Node node = new ROS2Node("my_node");
+ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
+
+ROS2Publisher<Int32> publisher = node.createPublisher(topic);
+```
+
+### Publishing a Message
+Publishing a message is as easy as creating an instance of the message and calling the publish method.
+```
+// Create the new message object and update the value inside of it
+Int32 msg = new Int32();
+msg.setData(123);
+
+// We can publish as many as we want
+for (int i = 0; i < 100; ++i)
+  publisher.publish(msg);
+```
+
+Want to publish at high rates with a non-blocking API? Try [AsyncROS2Node and AsyncROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Non%E2%80%90blocking-and-Allocation-Free-API).
