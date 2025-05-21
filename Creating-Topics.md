@@ -7,7 +7,7 @@ Example topic names:
 `/chatter`
 
 ## Creating a ROS2Topic
-To create a ROS2Topic, pass a name (with a leading forward-slash) and the ROS2Message type class.
+To create a ROS2Topic, pass a name (**with a leading forward-slash**) and the ROS2Message type class.
 ```
 ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
 ```
