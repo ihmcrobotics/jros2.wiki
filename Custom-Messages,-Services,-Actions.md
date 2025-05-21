@@ -1,4 +1,4 @@
-Using [custom interfaces](https://docs.ros.org/en/humble/Concepts/Basic/About-Interfaces.html) is an essential part of ROS 2 that allows developers to define what data to share between ROS 2 nodes. Using custom interfaces is possible with jros2 and easy to do.
+Using [custom interfaces](https://docs.ros.org/en/humble/Concepts/Basic/About-Interfaces.html) is an essential part of ROS 2 that allows developers to define what data to share between nodes. Using custom interfaces is possible with jros2 and easy to do.
 
 jros2 supports generating Java classes from all ROS 2 interface file types (.msg, .srv, .action).
 
