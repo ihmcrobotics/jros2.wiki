@@ -1,8 +1,8 @@
-<br>
 <div align="left">
   <img src="https://github.com/user-attachments/assets/d6edc1c6-5dd3-4005-8669-1bdaed7f6457" width="15%" /><br>
 </div>
-<br>
+
+<hr>
 
 Getting started with jros2:
 - [Creating a Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes)
