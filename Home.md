@@ -7,6 +7,7 @@ Welcome to the jros2 Wiki!
 
 Getting started with jros2:
 - [Creating a Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes)
+- [Creating a Topic](https://github.com/ihmcrobotics/jros2/wiki/Creating-Topics)
 - [Creating a Publisher](https://github.com/ihmcrobotics/jros2/wiki/Creating-Publishers)
 - [Creating a Subscription](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions)
 - [Custom Messages, Services, Actions](https://github.com/ihmcrobotics/jros2/wiki/Custom-Messages,-Services,-Actions)
