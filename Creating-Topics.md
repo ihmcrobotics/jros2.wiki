@@ -36,4 +36,4 @@ ROS2Topic<Image> depthImageTopic = depthTopic.appendedWith("image_raw").withType
 ROS2Topic<CameraInfo> depthInfoTopic = depthTopic.appendedWith("camera_info").withType(CameraInfo.class);
 ```
 
-Note: A ROS2Topic must have a class type declared in order to use it with a [ROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Creating-Publishers) or [ROS2Subscription](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions).
+Note: A ROS2Topic must have a class type declared (use #withType(Class) or pass it into the constructor) in order to use it with a [ROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Creating-Publishers) or [ROS2Subscription](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions).
