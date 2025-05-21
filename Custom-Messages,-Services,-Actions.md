@@ -20,11 +20,14 @@ Create a new `jros2GenTask` Gradle Task in your project and configure it:
 **build.gradle.kts**
 ```
 tasks.register<jros2GenTask>("generateMyMessages") {
-    // The directory of your ROS 2 package (should contain a package.xml file)
-    packageDir = projectDir.resolve("my_pkg").absolutePath
+    packagePaths = listOf(
+        // Resolves to your_project_root/ros2_interfaces/my_interfaces
+        // There should be a package.xml in this directory
+        projectDir.resolve("ros2_interfaces").resolve("my_interfaces").absolutePath
+    )
 
-    // The directory where jros2GenTask will copy the generated Java files
-    outputDir = layout.buildDirectory.get().dir("my_pkg").toString()
+    // Generated files will go in the src/main/java source set
+    outputDir = sourceSets["main"].java.srcDirs.find { it.name == "java" }.toString()
 }
 ```
 
@@ -39,8 +42,14 @@ uint8 some_other_data
 **build.gradle.kts**
 ```
 tasks.register<jros2GenTask>("generateMyMessages") {
-    packageDir = projectDir.resolve("my_pkg").absolutePath
-    outputDir = layout.buildDirectory.get().dir("my_pkg").toString()
+    packagePaths = listOf(
+        // Resolves to your_project_root/ros2_interfaces/my_interfaces
+        // There should be a package.xml in this directory
+        projectDir.resolve("ros2_interfaces").resolve("my_interfaces").absolutePath
+    )
+
+    // Generated files will go in the src/main/java source set
+    outputDir = sourceSets["main"].java.srcDirs.find { it.name == "java" }.toString()
 
     typeToClass = mapOf("Point32" to "com.example.MyPoint32Implementation")
 }
