@@ -1,7 +1,7 @@
 Publishers allow you to send data to [Subscriptions](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions) on the same topic and domain ID.
 
 ### Creating a ROS2Publisher
-Creating a ROS2Publisher requires a [ROS2Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes) and ROS2Topic. The publisher is typed with the message type of the ROS2Topic.
+Creating a ROS2Publisher requires a [ROS2Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes) and [ROS2Topic](https://github.com/ihmcrobotics/jros2/wiki/Creating-Topics). The publisher is typed with the message type of the ROS2Topic.
 ```
 ROS2Node node = new ROS2Node("my_node");
 ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
