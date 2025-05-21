@@ -1,6 +1,8 @@
 <div align="left">
   <img src="https://github.com/user-attachments/assets/d6edc1c6-5dd3-4005-8669-1bdaed7f6457" width="20%" /><br>
 </div>
+<br>
+Welcome to the jros2 Wiki!
 <hr>
 
 Getting started with jros2:
