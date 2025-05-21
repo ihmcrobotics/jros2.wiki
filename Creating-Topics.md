@@ -1,8 +1,8 @@
 Topics consist of a name and a type and allow Publishers and Subscriptions to discover each other and communicate. Topic names must always begin with a leading forward slash, similar to a root directory on a filesystem.
 
 Example topic names:
-`/camera1/color`,
-`/camera1/depth`,
+`/camera1/color/raw_image`,
+`/camera1/depth/camera_info`,
 `/my_robot/position`,
 `/chatter`
 
