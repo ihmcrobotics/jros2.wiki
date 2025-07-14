@@ -9,7 +9,7 @@ From the Fast-DDS documentation (3.2.2):
 ### Caveats:
 - **The publish() method will block for as long as the subscription takes to process the data!**
   - Very bad for high frequency loops (e.g. robot control, UI rendering, etc.)
-- Cannot selectively enable / disable Intraprocess Delivery per-node*****
+- Cannot selectively enable / disable Intraprocess Delivery per-node*
 
 **Intraprocess Delivery is disabled by default.** We expect users to often use publishers in high frequency loops. Intraprocess Delivery is disabled by default to give the most reasonable default behavior when it comes to the publish() method. That is, for it never to block unexpectedly.
 
@@ -20,4 +20,4 @@ How to enable Intraprocess Delivery:
 
 The settings take effect in that order, with Java system property being highest priority.
 
-***Intraprocess Delivery can only be enabled per runtime instance of Fast-DDS / jros2, NOT per-node. That is, if enabled, all new ROS2Node instances will use Intraprocess Delivery.**
+*Intraprocess Delivery can only be enabled per runtime instance of Fast-DDS / jros2, NOT per-node. That is, if enabled, all new ROS2Node instances will use Intraprocess Delivery.
