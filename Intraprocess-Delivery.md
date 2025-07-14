@@ -13,7 +13,7 @@ From the Fast-DDS documentation (3.2.2):
 
 **Intraprocess Delivery is disabled by default.** We expect users to often use publishers in high frequency loops. Intraprocess Delivery is disabled by default to give the most reasonable default behavior when it comes to the publish() method. That is, for it never to block unexpectedly.
 
-How to enable Intraprocess Delivery:
+### Enable / Disable:
 - Java system property: Set `fastdds.intraprocess.delivery` to `true`
 - Environment variable: Set `FASTDDS_INRAPROCESS_DELIVERY` to `true`
 - jros2.properties file: [see here](https://github.com/ihmcrobotics/jros2/wiki/Settings-File)
