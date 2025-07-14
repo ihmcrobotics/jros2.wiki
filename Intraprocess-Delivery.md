@@ -20,4 +20,4 @@ How to enable Intraprocess Delivery:
 
 The settings take effect in that order, with Java system property being highest priority.
 
-***Note:** Intraprocess Delivery can only be enabled per runtime instance of Fast-DDS / jros2, NOT per-node. That is, if enabled, all new ROS2Node instances will use Intraprocess Delivery.
+***Intraprocess Delivery can only be enabled per runtime instance of Fast-DDS / jros2, NOT per-node. That is, if enabled, all new ROS2Node instances will use Intraprocess Delivery.**
