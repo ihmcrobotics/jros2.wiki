@@ -17,6 +17,7 @@ How to enable Intraprocess Delivery:
 - jros2.properties file: [see here](https://github.com/ihmcrobotics/jros2/wiki/Settings-File)
 - Environment variable: Set `FASTDDS_INRAPROCESS_DELIVERY` to `true`
 - Java system property: Set `fastdds.intraprocess.delivery` to `true`
+
 The settings take effect in that order, with Java system property being highest priority.
 
 **Note:** Intraprocess Delivery can only be enabled per runtime instance of Fast-DDS / jros2, NOT per-node. That is, if enabled, all new ROS2Node instances will use Intraprocess Delivery.
