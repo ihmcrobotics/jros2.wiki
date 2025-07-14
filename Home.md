@@ -35,6 +35,6 @@ dependencies {
 
 jros2 works on:
 - Linux
-- (soon) Windows
+- Windows
 - (soon) macOS
 - (soon) Android
