@@ -5,6 +5,7 @@ From the Fast-DDS documentation (3.2.2):
 - Low latency
 - Low overhead
 - Large data (think color or depth images) is immediately handed to the subscriptions without extra memory copies
+- Allows for GitHub CI to work reliably on all platforms (Linux, Windows, macOS)
 
 ### Caveats
 - **The publish() method will block for as long as the subscription takes to process the data!**
