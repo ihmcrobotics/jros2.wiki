@@ -3,7 +3,7 @@ Subscriptions allow you to receive data from [Publishers](https://github.com/ihm
 ## Creating a ROS2Subscription
 Creating a ROS2Subscription requires a [ROS2Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes) and [ROS2Topic](https://github.com/ihmcrobotics/jros2/wiki/Creating-Topics). The subscription is typed with the message type of the ROS2Topic.
 
-### The two types of Subscriptions
+### The two types of subscriptions
 #### Type 1 (using ROS2SubscriptionCallback)
 This is the default approach for creating subscriptions. You are given full control of the message allocation and reading the message from the underlying buffer into a Java object (de-serialization of the message).
 
