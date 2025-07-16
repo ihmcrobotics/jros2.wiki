@@ -24,7 +24,7 @@ node.createSubscription(topic, reader -> {
 ```
 
 #### Type 2 (using ROS2SubscriptionCallbackSampler)
-This is the shorthand way for creating subscriptions. Call this approach a 'subscription sampler,' or simply a 'sampler.'
+This is the shorthand way for creating subscriptions. In the callback, it gives you the already de-serialized instance of the message. Call this approach a 'subscription sampler,' or simply a 'sampler.'
 
 Internally, this approach uses the Type 1 createSubscription() and manages a single instance of the <T> message type class and a ROS2SubscriptionCallback.
 
