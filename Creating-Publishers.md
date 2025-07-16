@@ -9,7 +9,7 @@ ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
 ROS2Publisher<Int32> publisher = node.createPublisher(topic);
 ```
 
-### Publishing a Message
+### Publishing a message
 Publishing a message is as easy as creating an instance of the message and calling the publish method.
 ```
 // Create the new message object and update the value inside of it
