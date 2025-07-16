@@ -15,7 +15,7 @@ ROS2Node node = new ROS2Node("my_node", 100);
 ### Creating a ROS2Node (advanced)
 
 #### Transports
-jros2 allows you to change the "transport" method and whitelist which network interface (by address or interface name) is used for communication. This can be done programmatically when creating a ROS2Node or by jros2.properties file configuration.
+jros2 allows you to change the "transport" method and whitelist which network interfaces (by address or interface name) are used for communication. This can be done programmatically when creating a ROS2Node or by jros2.properties file configuration.
 
 ##### Available transport methods
 - UDPv4
