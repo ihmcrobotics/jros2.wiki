@@ -21,4 +21,8 @@ for (int i = 0; i < 100; ++i)
   publisher.publish(msg);
 ```
 
+### Publishing from multiple threads
+If you share a publisher among multiple Java threads, you may be wondering if it is safe to call publish(msg) at any point in time. All of the API in jros2 is designed to be thread safe. In the case of ROS2Publisher, it contains a synchronized write buffer, which makes it safe to call publish(msg) from your threads at any time and at any rate of speed.
+
+### Async API
 Want to publish at high rates with a non-blocking API? Try [AsyncROS2Node and AsyncROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Non%E2%80%90blocking-and-Allocation-Free-API).
