@@ -6,11 +6,20 @@ jros2 supports generating Java classes from all ROS 2 interface file types (.msg
 
 Generating Java classes requires the jros2 Gradle Plugin to be applied to your project:
 
+**settings.gradle.kts***
+```
+pluginManagement {
+   repositories {
+      gradlePluginPortal()
+   }
+}
+```
+
 **build.gradle.kts**
 ```
 plugins {
     id("java")
-    id("us.ihmc.jros2.generator")
+    id("us.ihmc.jros2.generator") version "<VERSION>"
     [...]
 }
 ```
