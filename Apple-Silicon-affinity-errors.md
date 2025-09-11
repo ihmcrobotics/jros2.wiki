@@ -9,7 +9,7 @@ Example:
 2025-09-11 11:29:21.803 [SYSTEM Error] Problem to set affinity of thread with id [0x170c4b000,dds.shm.wdog] to value 0. Error 'Protocol family not supported' -> Function configure_current_thread_affinity
 ```
 
-There is currently no way to suppress the warning messages.
+There is currently no way to suppress the error messages.
 
 ## References
 https://developer.apple.com/forums/thread/699925
