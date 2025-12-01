@@ -38,7 +38,7 @@ ROS2Node node = new ROS2Node("my_node", 0, udpTransport, tcpTransport);
 ```
 
 #### Buffer sizes & other
-It is also possible to adjust buffer sizes, the max message size, keep-alive, TCP crc, and more using the [TransportDescriptorType](https://github.com/ihmcrobotics/jros2/blob/main/src/main/java/us/ihmc/fastddsjava/profiles/gen/TransportDescriptorType.java).
+It is also possible to adjust buffer sizes, the max message size, keep-alive, TCP crc, and more using the [TransportDescriptorType](https://github.com/ihmcrobotics/jros2/blob/develop/src/main/java/us/ihmc/fastddsjava/profiles/gen/TransportDescriptorType.java).
 
 ```
 TransportDescriptorType tcpTransport = TransportDescriptorTypeTools.createTCPv4Descriptor();
