@@ -16,7 +16,7 @@ Getting started with jros2:
 jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscriptions in Java without installing ROS 2! Just add jros2 as a Maven or Gradle dependency to your project (replace jros2-version):
 
 **Maven:**
-```
+```xml
 <dependencies>
   <dependency>
     <groupId>us.ihmc</groupId>
@@ -27,7 +27,7 @@ jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscr
 ```
 
 **Gradle:**
-```
+```gradle
 dependencies {
   implementation("us.ihmc:jros2:jros2-version")
 }
