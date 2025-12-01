@@ -6,14 +6,14 @@ Example topic names:
 `/my_robot/position`,
 `/chatter`
 
-## Creating a ROS2Topic
+### Creating a ROS2Topic
 To create a ROS2Topic, pass a name (**with a leading forward-slash**) and the ROS2Message type class.
-```
+```java
 ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
 ```
 
 It is possible to create a ROS2Topic building off of another ROS2Topic.
-```
+```java
  // Topic: /camera1 (untyped)
 ROS2Topic<?> cameraTopic = new ROS2Topic<>("/camera1");
 
