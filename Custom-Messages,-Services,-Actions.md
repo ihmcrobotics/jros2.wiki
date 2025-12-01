@@ -7,7 +7,7 @@ jros2 supports generating Java classes from all ROS 2 interface file types (.msg
 Generating Java classes requires the jros2 Gradle Plugin to be applied to your project:
 
 **settings.gradle.kts**
-```
+```gradle
 pluginManagement {
    repositories {
       gradlePluginPortal()
@@ -16,7 +16,7 @@ pluginManagement {
 ```
 
 **build.gradle.kts**
-```
+```gradle
 plugins {
     id("java")
     id("us.ihmc.jros2.generator") version "<VERSION>"
@@ -28,7 +28,7 @@ Find the latest version of jros2Generator here: https://plugins.gradle.org/plugi
 Create a new `jros2GenTask` Gradle Task in your project and configure it:
 
 **build.gradle.kts**
-```
+```kotlin
 tasks.register<jros2GenTask>("generateMyMessages") {
     packagePaths = listOf(
         // Resolves to your_project_root/ros2_interfaces/my_interfaces
@@ -50,7 +50,7 @@ uint8 some_other_data
 ```
 
 **build.gradle.kts**
-```
+```kotlin
 tasks.register<jros2GenTask>("generateMyMessages") {
     packagePaths = listOf(
         // Resolves to your_project_root/ros2_interfaces/my_interfaces
@@ -66,6 +66,6 @@ tasks.register<jros2GenTask>("generateMyMessages") {
 ```
 
 **MyPoint32Implementation.java**
-```
+```java
 // TODO:
 ```
