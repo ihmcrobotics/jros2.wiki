@@ -23,7 +23,7 @@ plugins {
     [...]
 }
 ```
-Find the latest version of jros2Generator here: https://plugins.gradle.org/plugin/us.ihmc.jros2.generator
+Find the latest version of jros2Generator here: https://robotlabfiles.ihmc.us/repository/us/ihmc/jros2/generator/us.ihmc.jros2.generator.gradle.plugin
 
 Create a new `jros2GenTask` Gradle Task in your project and configure it:
 
