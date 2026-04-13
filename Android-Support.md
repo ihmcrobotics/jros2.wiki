@@ -154,34 +154,10 @@ Add to your `AndroidManifest.xml`:
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 ```
 
-### WiFi Multicast
-For UDP discovery to work on WiFi, you may need to acquire a multicast lock:
-
-```java
-WifiManager wifiManager = (WifiManager) getSystemService(Context.WIFI_SERVICE);
-WifiManager.MulticastLock multicastLock = wifiManager.createMulticastLock("jros2_lock");
-multicastLock.acquire();
-
-// ... use jros2 ...
-
-multicastLock.release();
-```
-
 Add permission to `AndroidManifest.xml`:
 ```xml
 <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 ```
-
-## Supported Features
-
-All core jros2 features work on Android:
-- ✅ ROS 2 nodes, publishers, subscriptions
-- ✅ All standard ROS 2 message types
-- ✅ Custom message types
-- ✅ Quality of Service (QoS) profiles
-- ✅ Intraprocess delivery
-- ✅ AsyncROS2Node for high-performance publishing
-- ✅ Statistics and monitoring
 
 ## Performance Tips
 
