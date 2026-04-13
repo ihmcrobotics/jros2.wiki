@@ -12,10 +12,11 @@ Getting started with jros2:
 - [Creating a Subscription](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions)
 - [Custom Messages, Services, Actions](https://github.com/ihmcrobotics/jros2/wiki/Custom-Messages,-Services,-Actions)
 - [Complete Talker Listener Example](https://github.com/ihmcrobotics/jros2/blob/develop/examples/ros2-talker-listener/src/main/java/us/ihmc/TalkerListener.java)
+- [Android Support](https://github.com/ihmcrobotics/jros2/wiki/Android-Support)
 
-jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscriptions in Java without installing ROS 2! Just add jros2 as a Maven or Gradle dependency to your project (replace jros2-version):
+jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscriptions in Java without installing ROS 2! Just add jros2 as a Maven or Gradle dependency to your project (replace jros2-version with the latest version):
 
-**Maven:**
+**Maven (Desktop - Linux, Windows, macOS):**
 ```xml
 <dependencies>
   <dependency>
@@ -26,15 +27,38 @@ jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscr
 </dependencies>
 ```
 
-**Gradle:**
+**Gradle (Desktop - Linux, Windows, macOS):**
 ```gradle
 dependencies {
   implementation("us.ihmc:jros2:jros2-version")
 }
 ```
 
+**Gradle (Android):**
+```gradle
+dependencies {
+  implementation("us.ihmc:jros2-android:jros2-version")
+}
+```
+
+## Supported Platforms
+
 jros2 works on:
-- Linux
-- Windows
-- (soon) macOS
-- (soon) Android
+- **Linux** (Ubuntu 20.04+, x86_64, arm64, armhf)
+  - Tested on x86_64 and ARM64 systems
+  - Works on Raspberry Pi (all versions) and NVIDIA Jetson
+- **Windows** (Windows 10+, x86_64)
+- **macOS** (macOS 13+, Intel and Apple Silicon)
+- **Android** (Android 8.0+ / API 26+, arm64-v8a and x86_64)
+
+## Features
+
+- Pure Java ROS 2 implementation
+- No ROS 2 installation required
+- Native library support for all platforms
+- Thread-safe API
+- Allocation-free publishing with AsyncROS2Node
+- Intraprocess delivery for zero-copy communication
+- Quality of Service (QoS) profile support
+- Transport customization (UDP, TCP, Shared Memory)
+- Statistics tracking for publishers and subscriptions

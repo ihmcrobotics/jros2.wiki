@@ -9,36 +9,195 @@ This is the default approach for creating subscriptions. You are given full cont
 
 ```java
 ROS2Node node = new ROS2Node("my_node");
-ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
+ROS2Topic<std_msgs.Int32> topic = new ROS2Topic<>("/my_topic", std_msgs.Int32.class);
 
-node.createSubscription(topic, reader -> {
-  // Subscription callback (this runs when the subscription receives a message)
+ROS2Subscription<std_msgs.Int32> subscription = node.createSubscription(topic, reader -> {
+  // Subscription callback (runs when the subscription receives a message)
 
-  // There are 2 read() methods.
-  // read() with no args allocates a new message Java object and de-serializes the buffer into the message object.
-  // read(T) takes a T message type class and de-serializes the buffer into it. This allows you to reuse a message object if you store it as a field, for example.
+  // There are 2 read() methods:
+  // read() with no args allocates a new message Java object and de-serializes the buffer into it
+  // read(T) takes a T message type class and de-serializes the buffer into it (allows reuse)
 
-  Int32 msg = reader.read();
-  System.out.println(msg);
+  std_msgs.Int32 msg = reader.read();
+  System.out.println("Received: " + msg.getData());
 });
 ```
 
 #### Type 2 (using ROS2SubscriptionCallbackSampler)
-This is the shorthand way for creating subscriptions. In the callback, it gives you the already de-serialized instance of the message. Call this approach a '**subscription sampler**,' or simply a '**sampler**.'
+This is the shorthand way for creating subscriptions. In the callback, it gives you the already de-serialized instance of the message. Call this approach a **subscription sampler**, or simply a **sampler**.
 
-Internally, this approach uses the Type 1 createSubscription() and manages a single instance of the <T> message type class and a ROS2SubscriptionCallback.
+Internally, this approach uses Type 1 createSubscription() and manages a single instance of the message type class and a ROS2SubscriptionCallback.
 
 This method is always allocation-free. It reuses the same Java object for the message sample each time it receives a message.
 
 ```java
-[...]
-node.createSubscriptionSampler(topic, msg -> {
-  // Subscription callback (this runs when the subscription receives a message)
-  // Do whatever you want with the msg
+ROS2Node node = new ROS2Node("my_node");
+ROS2Topic<std_msgs.Int32> topic = new ROS2Topic<>("/my_topic", std_msgs.Int32.class);
 
-  System.out.println(msg);
+node.createSubscriptionSampler(topic, msg -> {
+  // Subscription callback (runs when the subscription receives a message)
+  // The msg object is reused for each callback
+
+  System.out.println("Received: " + msg.getData());
 });
 ```
 
+## Creating a Subscription with QoS Profile
+
+You can specify a Quality of Service profile when creating a subscription:
+
+```java
+ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/my_topic", std_msgs.String.class);
+ROS2QoSProfile qos = ROS2QoSProfile.SENSOR_DATA();
+
+node.createSubscription(topic, qos, reader -> {
+    std_msgs.String msg = reader.read();
+    System.out.println(msg.getData());
+});
+```
+
+## Reading Messages
+
+### Method 1: Allocate new message each time
+```java
+node.createSubscription(topic, reader -> {
+    std_msgs.String msg = reader.read(); // Allocates new message
+    System.out.println(msg.getData());
+});
+```
+
+### Method 2: Reuse message object (allocation-free)
+```java
+std_msgs.String reusableMsg = new std_msgs.String();
+
+node.createSubscription(topic, reader -> {
+    reader.read(reusableMsg); // Reuses the message object
+    System.out.println(reusableMsg.getData());
+});
+```
+
+### Method 3: Use subscription sampler (simplest, allocation-free)
+```java
+node.createSubscriptionSampler(topic, msg -> {
+    // msg is automatically reused
+    System.out.println(msg.getData());
+});
+```
+
+## Checking for Messages
+
+You can check if a subscription has received data:
+
+```java
+ROS2Subscription<std_msgs.Int32> subscription = node.createSubscription(topic, reader -> {
+    // Handle message
+});
+
+if (subscription.hasHadData()) {
+    System.out.println("Subscription has received at least one message");
+}
+```
+
+## Reading Latest Message
+
+Read and discard all but the most recent message:
+
+```java
+std_msgs.String msg = new std_msgs.String();
+int messagesSkipped = subscription.readLatest(msg);
+System.out.println("Skipped " + messagesSkipped + " messages, got latest: " + msg.getData());
+```
+
+## Subscription Statistics
+
+ROS2Subscription provides statistics about received messages:
+
+```java
+Statistics stats = new Statistics();
+
+// Get message size statistics
+subscription.readStatistics(MessageStatisticsProvider.MessageMetadataType.SIZE, stats);
+System.out.println("Average message size: " + stats.getMean() + " bytes");
+
+// Get message period statistics
+subscription.readStatistics(MessageStatisticsProvider.MessageMetadataType.PERIOD, stats);
+System.out.println("Average period: " + stats.getMean() + " ms");
+
+// Get message age statistics (latency)
+subscription.readStatistics(MessageStatisticsProvider.MessageMetadataType.AGE, stats);
+System.out.println("Average age: " + stats.getMean() + " ms");
+
+// Reset statistics
+subscription.resetStatistics();
+```
+
 ## Destroying a ROS2Subscription
-A subscription is destroyed when the node used to create the subscription is closed. In most cases it is not necessary to explicitly destroy a subscription. However, in case you want to release the resources held by a subscription before closing the node, ROS2Node provides the destroySubscription(subscription) method. Be sure to call the method using the node that created the subscription.
+A subscription is destroyed when the node used to create the subscription is closed. In most cases it is not necessary to explicitly destroy a subscription. However, in case you want to release the resources held by a subscription before closing the node, ROS2Node provides the destroySubscription(subscription) method.
+
+```java
+node.destroySubscription(subscription);
+```
+
+## Thread Safety
+
+Subscription callbacks are thread-safe and called from internal ROS 2 threads. If you need to update UI or shared state from a callback:
+
+### Desktop applications
+```java
+node.createSubscription(topic, reader -> {
+    std_msgs.String msg = reader.read();
+    
+    // Update shared state with proper synchronization
+    synchronized (lock) {
+        sharedData = msg.getData();
+    }
+});
+```
+
+### Android applications
+```java
+node.createSubscription(topic, reader -> {
+    std_msgs.String msg = reader.read();
+    
+    // Update UI on main thread
+    runOnUiThread(() -> {
+        textView.setText(msg.getData());
+    });
+});
+```
+
+## Examples
+
+### Simple subscriber
+```java
+try (ROS2Node node = new ROS2Node("subscriber")) {
+    ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/chatter", std_msgs.String.class);
+    
+    node.createSubscriptionSampler(topic, msg -> {
+        System.out.println("Received: " + msg.getData());
+    });
+    
+    // Keep running
+    Thread.sleep(60000);
+}
+```
+
+### Multiple subscriptions
+```java
+ROS2Node node = new ROS2Node("multi_subscriber");
+
+node.createSubscriptionSampler(
+    new ROS2Topic<>("/topic1", std_msgs.Int32.class),
+    msg -> System.out.println("Topic 1: " + msg.getData())
+);
+
+node.createSubscriptionSampler(
+    new ROS2Topic<>("/topic2", std_msgs.Float64.class),
+    msg -> System.out.println("Topic 2: " + msg.getData())
+);
+
+node.createSubscriptionSampler(
+    new ROS2Topic<>("/topic3", std_msgs.String.class),
+    msg -> System.out.println("Topic 3: " + msg.getData())
+);
+```

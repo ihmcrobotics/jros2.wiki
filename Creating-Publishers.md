@@ -2,18 +2,49 @@ Publishers allow you to send data to [Subscriptions](https://github.com/ihmcrobo
 
 ## Creating a ROS2Publisher
 Creating a ROS2Publisher requires a [ROS2Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes) and [ROS2Topic](https://github.com/ihmcrobotics/jros2/wiki/Creating-Topics). The publisher is typed with the message type of the ROS2Topic.
+
 ```java
 ROS2Node node = new ROS2Node("my_node");
-ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
+ROS2Topic<std_msgs.Int32> topic = new ROS2Topic<>("/my_topic", std_msgs.Int32.class);
 
-ROS2Publisher<Int32> publisher = node.createPublisher(topic);
+ROS2Publisher<std_msgs.Int32> publisher = node.createPublisher(topic);
 ```
 
-## Publishing a message
+## Creating a Publisher with QoS Profile
+You can specify a Quality of Service profile when creating a publisher:
+
+```java
+ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/my_topic", std_msgs.String.class);
+ROS2QoSProfile qos = ROS2QoSProfile.SENSOR_DATA(); // Preset QoS profile
+
+ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic, qos);
+```
+
+Available preset QoS profiles:
+- `ROS2QoSProfile.DEFAULT()` - Reliable, volatile (default)
+- `ROS2QoSProfile.SENSOR_DATA()` - Best effort, volatile
+- `ROS2QoSProfile.PARAMETERS()` - Reliable, volatile
+- `ROS2QoSProfile.SERVICES()` - Reliable, volatile
+- `ROS2QoSProfile.PARAMETER_EVENTS()` - Reliable, volatile
+- `ROS2QoSProfile.SYSTEM_DEFAULT()` - System default QoS
+
+You can also create custom QoS profiles:
+
+```java
+ROS2QoSProfile customQos = new ROS2QoSProfile();
+customQos.setReliability(ROS2QoSProfile.Reliability.BEST_EFFORT);
+customQos.setDurability(ROS2QoSProfile.Durability.TRANSIENT_LOCAL);
+customQos.setHistory(ROS2QoSProfile.History.KEEP_LAST, 10); // Keep last 10 messages
+
+ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic, customQos);
+```
+
+## Publishing a Message
 Publishing a message is as easy as creating an instance of the message and calling the publish method.
+
 ```java
 // Create the new message object and update the value inside of it
-Int32 msg = new Int32();
+std_msgs.Int32 msg = new std_msgs.Int32();
 msg.setData(123);
 
 // We can publish as many as we want
@@ -21,11 +52,11 @@ for (int i = 0; i < 100; ++i)
   publisher.publish(msg);
 ```
 
-## Destroying a ROS2Publisher
-A publisher is destroyed when the node used to create the publisher is closed. In most cases it is not necessary to explicitly destroy a publisher. However, in case you want to release the resources held by a publisher before closing the node, ROS2Node provides the destroyPublisher(publisher) method. Be sure to call the method using the node that created the publisher.
+## Publishing from Multiple Threads
+All of the API in jros2 is designed to be thread safe. ROS2Publisher contains a synchronized write buffer, making it safe to call publish(msg) from multiple threads at any time and at any rate.
 
-## Publishing from multiple threads
-If you share a publisher among multiple Java threads, you may be wondering if it is safe to call publish(msg) at any point in time. All of the API in jros2 is designed to be thread safe. In the case of ROS2Publisher, it contains a synchronized write buffer, which makes it safe to call publish(msg) from your threads at any time and at any rate.
+## Destroying a ROS2Publisher
+A publisher is destroyed when the node used to create the publisher is closed. In most cases it is not necessary to explicitly destroy a publisher. However, in case you want to release the resources held by a publisher before closing the node, ROS2Node provides the destroyPublisher(publisher) method.
 
 ## Async API
 Want to publish at high rates with a non-blocking API? Try [AsyncROS2Node and AsyncROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Non%E2%80%90blocking-and-Allocation-Free-API).
