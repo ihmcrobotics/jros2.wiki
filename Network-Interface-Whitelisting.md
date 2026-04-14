@@ -390,13 +390,6 @@ cd src/test/docker
 ./test-interface-whitelist.sh
 ```
 
-## Performance Considerations
-
-- **Minimal Overhead**: Interface whitelisting has negligible performance impact
-- **Transport Caching**: Identical transport configurations are cached and reused
-- **Discovery Time**: May increase slightly with multiple whitelisted interfaces
-- **Memory**: Each transport descriptor uses ~1-2 KB of memory
-
 ## Related Settings
 
 - [jros2 Settings](jros2-Settings.md) - Complete settings reference
