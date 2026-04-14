@@ -144,8 +144,6 @@ ROS2Node node = new ROS2Node("my_node");
 |---------|---------------|---------------------|---------|
 | Domain ID | `fastdds.domain.id` | `ROS_DOMAIN_ID` | 0 |
 | Intraprocess Delivery | `fastdds.intraprocess.delivery` | - | false |
-| Shared Memory | `fastdds.shm.enabled` | - | true |
-| Profile Name | `fastdds.profile.name` | - | - |
 | Interface Whitelist | `fastdds.interface.whitelist` | - | - |
 | Node Printout | `jros2.node.printout` | - | true |
 
