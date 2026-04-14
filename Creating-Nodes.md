@@ -20,41 +20,86 @@ Don't forget to [close the node](https://github.com/ihmcrobotics/jros2/wiki/Crea
 ## Creating a ROS2Node (advanced)
 
 ### Transports
-jros2 allows you to change the "transport" method and whitelist which network interfaces (by address or interface name) are used for communication. This can be done programmatically when creating a ROS2Node or by jros2.properties file configuration.
+jros2 allows you to configure the network transport layer and restrict communication to specific network interfaces. This can be done programmatically when creating a ROS2Node or via system properties/configuration files.
 
 #### Available transport methods
-- UDPv4
-- UDPv6
-- TCPv4
-- TCPv6
-- SHM (shared memory)
+- **UDPv4** - UDP over IPv4 (default)
+- **UDPv6** - UDP over IPv6
+- **TCPv4** - TCP over IPv4
+- **TCPv6** - TCP over IPv6
+- **SHM** - Shared Memory for local inter-process communication (default)
 
 By default, **UDPv4** and **SHM** are enabled.
 
-Create a ROS2Node with specific transport methods:
+#### Simple interface whitelisting (recommended)
+
+Restrict communication to specific network interfaces using system properties:
 
 ```java
-TransportDescriptorType udpTransport = TransportDescriptorTypeTools.createUDPv4Descriptor();
-TransportDescriptorTypeTools.setInterfacesWhitelist(udpTransport, "192.168.1.100"); // Only allow UDP communication on this interface
+// Single interface
+System.setProperty("fastdds.interface.whitelist", "192.168.1.100");
 
-TransportDescriptorType tcpTransport = TransportDescriptorTypeTools.createTCPv4Descriptor();
-TransportDescriptorTypeTools.setInterfacesWhitelist(tcpTransport, "192.168.1.101"); // Only allow TCP communication on this interface
+// Multiple interfaces (comma-separated)
+System.setProperty("fastdds.interface.whitelist", "192.168.1.100, eth0, 10.0.0.1");
 
+// CIDR subnet notation
+System.setProperty("fastdds.interface.whitelist", "192.168.1.0/24");
+
+ROS2Node node = new ROS2Node("my_node");
+```
+
+**Supported formats:**
+- IP addresses: `192.168.1.100`
+- Interface names: `eth0`, `wlan0`, `lo`
+- CIDR notation: `192.168.1.0/24` (automatically expanded)
+
+The loopback interface (`127.0.0.1`) is automatically added for local discovery.
+
+See [Network Interface Whitelisting](Network-Interface-Whitelisting.md) for comprehensive documentation.
+
+#### Programmatic transport configuration
+
+For advanced use cases, create custom transport descriptors:
+
+```java
+// Create UDPv4 transport with interface whitelist
+TransportDescriptorType udpTransport =
+    TransportDescriptorTypeTools.createUDPv4Transport("192.168.1.100", "eth0");
+
+// Create TCP transport
+TransportDescriptorType tcpTransport =
+    TransportDescriptorTypeTools.createTCPv4Transport("192.168.1.101");
+
+// Create node with custom transports
 ROS2Node node = new ROS2Node("my_node", 0, udpTransport, tcpTransport);
 ```
 
-### Buffer sizes & other options
-It is also possible to adjust buffer sizes, the max message size, keep-alive, TCP CRC, and more using the [TransportDescriptorType](https://github.com/ihmcrobotics/jros2/blob/develop/src/main/java/us/ihmc/fastddsjava/profiles/gen/TransportDescriptorType.java).
+### Transport configuration options
+
+Customize buffer sizes, message size limits, and other transport settings:
 
 ```java
 TransportDescriptorType tcpTransport = TransportDescriptorTypeTools.createTCPv4Descriptor();
-tcpTransport.setMaxMessageSize(1500L); // Set max message size to default MTU size
-tcpTransport.setCalculateCrc(false); // TCP only
+
+// Set max message size to default MTU size
+tcpTransport.setMaxMessageSize(1500L);
+
+// Configure buffer sizes
+tcpTransport.setSendBufferSize(8192L);
+tcpTransport.setReceiveBufferSize(8192L);
+
+// TCP-specific options
+tcpTransport.setCalculateCrc(false);
+tcpTransport.setKeepAliveFrequencyMs(5000L);
+tcpTransport.setKeepAliveTimeoutMs(25000L);
+
+ROS2Node node = new ROS2Node("my_node", 0, tcpTransport);
 ```
 
-For more information on the options available, refer to the Fast-DDS documentation [here](https://fast-dds.docs.eprosima.com/en/v3.2.2/fastdds/xml_configuration/transports.html).
-
-[Useful discussion](https://github.com/eProsima/Fast-DDS/issues/3053) on buffer sizes and maxMessageSize.
+For all available transport options, see:
+- [TransportDescriptorType API](https://github.com/ihmcrobotics/jros2/blob/develop/src/main/java/us/ihmc/fastddsjava/profiles/gen/TransportDescriptorType.java)
+- [Fast-DDS Transport Configuration](https://fast-dds.docs.eprosima.com/en/v3.2.2/fastdds/xml_configuration/transports.html)
+- [Buffer size discussion](https://github.com/eProsima/Fast-DDS/issues/3053)
 
 ## Async Nodes
 

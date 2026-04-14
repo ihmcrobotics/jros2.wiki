@@ -81,6 +81,46 @@ Set a custom Fast-DDS XML profile:
 System.setProperty("fastdds.profile.name", "my_custom_profile");
 ```
 
+### Interface Whitelist
+
+Restrict ROS 2 communication to specific network interfaces or IP addresses. This is useful for:
+- Multi-network environments
+- Security (limiting communication to specific networks)
+- Testing with isolated networks
+
+```java
+// Single interface
+System.setProperty("fastdds.interface.whitelist", "192.168.1.100");
+
+// Multiple interfaces (comma-separated)
+System.setProperty("fastdds.interface.whitelist", "192.168.1.100, eth0, 10.0.0.1");
+
+// CIDR notation for subnet ranges
+System.setProperty("fastdds.interface.whitelist", "192.168.1.0/24");
+```
+
+Or in `jros2.properties`:
+```properties
+fastdds.interface.whitelist=192.168.1.100, eth0
+```
+
+**Supported formats:**
+- IP addresses: `192.168.1.100`
+- Interface names: `eth0`, `wlan0`, `lo`
+- CIDR notation: `192.168.1.0/24` (automatically expanded to matching local interfaces)
+
+The loopback interface (127.0.0.1) is automatically added to enable local discovery.
+
+See [Network Interface Whitelisting](#network-interface-whitelisting) for more details.
+
+### Node Printout
+
+Disable node configuration printout on creation (useful for cleaner logs):
+
+```java
+System.setProperty("jros2.node.printout", "false");
+```
+
 ## Programmatic Configuration
 
 For more control, use `jros2Settings` classes:
@@ -110,6 +150,8 @@ ROS2Node node = new ROS2Node("my_node");
 | Intraprocess Delivery | `fastdds.intraprocess.delivery` | - | false |
 | Shared Memory | `fastdds.shm.enabled` | - | true |
 | Profile Name | `fastdds.profile.name` | - | - |
+| Interface Whitelist | `fastdds.interface.whitelist` | - | - |
+| Node Printout | `jros2.node.printout` | - | true |
 
 ## Android Configuration
 
