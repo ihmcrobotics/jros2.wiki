@@ -1,5 +1,3 @@
-# jros2 Settings
-
 jros2 provides multiple ways to configure ROS 2 settings such as domain ID, without requiring environment variables or ROS 2 installation.
 
 ## Configuration Priority
@@ -110,8 +108,6 @@ fastdds.interface.whitelist=192.168.1.100, eth0
 - CIDR notation: `192.168.1.0/24` (automatically expanded to matching local interfaces)
 
 The loopback interface (127.0.0.1) is automatically added to enable local discovery.
-
-See [Network Interface Whitelisting](#network-interface-whitelisting) for more details.
 
 ### Node Printout
 
