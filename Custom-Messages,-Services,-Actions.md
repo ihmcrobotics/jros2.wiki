@@ -20,6 +20,18 @@ Generating Java classes requires the jros2 Gradle Plugin to be applied to your p
 pluginManagement {
    repositories {
       gradlePluginPortal()
+      maven {
+         url = uri("https://robotlabfiles.ihmc.us/repository/")
+      }
+   }
+}
+
+dependencyResolutionManagement {
+   repositories {
+      mavenCentral()
+      maven {
+         url = uri("https://robotlabfiles.ihmc.us/repository/")
+      }
    }
 }
 ```

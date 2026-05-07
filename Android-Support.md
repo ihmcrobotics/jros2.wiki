@@ -12,7 +12,22 @@ jros2 provides full Android support, allowing you to create ROS 2 nodes, publish
 
 ## Gradle Setup
 
-Add jros2-android to your app's `build.gradle.kts`:
+First, add the IHMC repository in your project's `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://robotlabfiles.ihmc.us/repository/")
+        }
+    }
+}
+```
+
+Then, add jros2-android to your app's `build.gradle.kts`:
 
 ```kotlin
 android {

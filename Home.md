@@ -17,7 +17,16 @@ Getting started with jros2:
 jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscriptions in Java without installing ROS 2! Just add jros2 as a Maven or Gradle dependency to your project (replace jros2-version with the latest version):
 
 **Maven (Desktop - Linux, Windows, macOS):**
+
+Add the repository in `pom.xml`:
 ```xml
+<repositories>
+  <repository>
+    <id>ihmc-repo</id>
+    <url>https://robotlabfiles.ihmc.us/repository/</url>
+  </repository>
+</repositories>
+
 <dependencies>
   <dependency>
     <groupId>us.ihmc</groupId>
@@ -28,14 +37,44 @@ jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscr
 ```
 
 **Gradle (Desktop - Linux, Windows, macOS):**
-```gradle
+
+Add the repository in `settings.gradle.kts`:
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven {
+            url = uri("https://robotlabfiles.ihmc.us/repository/")
+        }
+    }
+}
+```
+
+Then add the dependency in `build.gradle.kts`:
+```kotlin
 dependencies {
   implementation("us.ihmc:jros2:jros2-version")
 }
 ```
 
 **Gradle (Android):**
-```gradle
+
+Add the repository in `settings.gradle.kts`:
+```kotlin
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://robotlabfiles.ihmc.us/repository/")
+        }
+    }
+}
+```
+
+Then add the dependency in `build.gradle.kts`:
+```kotlin
 dependencies {
   implementation("us.ihmc:jros2-android:jros2-version")
 }
