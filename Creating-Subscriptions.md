@@ -5,7 +5,7 @@ Creating a ROS2Subscription requires a [ROS2Node](https://github.com/ihmcrobotic
 
 ### The two types of subscriptions
 #### Type 1 (using ROS2SubscriptionCallback)
-This is the default approach for creating subscriptions. You are given full control of the message allocation and reading the message from the underlying buffer into a Java object (de-serialization of the message).
+This is the default approach for creating subscriptions. **You are given full control of the message allocation** and reading the message from the underlying buffer into a Java object (de-serialization of the message).
 
 ```java
 ROS2Node node = new ROS2Node("my_node");
@@ -28,7 +28,7 @@ This is the shorthand way for creating subscriptions. In the callback, it gives 
 
 Internally, this approach uses Type 1 createSubscription() and manages a single instance of the message type class and a ROS2SubscriptionCallback.
 
-This method is always allocation-free. It reuses the same Java object for the message sample each time it receives a message.
+**This method is always allocation-free.** It reuses the same Java object for the message sample each time it receives a message.
 
 ```java
 ROS2Node node = new ROS2Node("my_node");
