@@ -55,6 +55,52 @@ for (int i = 0; i < 100; ++i)
 ## Publishing from Multiple Threads
 All of the API in jros2 is designed to be thread safe. ROS2Publisher contains a synchronized write buffer, making it safe to call publish(msg) from multiple threads at any time and at any rate.
 
+## Subscriber Discovery
+
+### Waiting for a Subscriber
+
+You can wait for a subscriber to be discovered before publishing:
+
+```java
+ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic);
+
+// Wait up to 5000ms for a subscriber to be discovered
+boolean discovered = publisher.waitForSubscriber(5000);
+if (discovered) {
+    System.out.println("Subscriber found!");
+
+    std_msgs.String msg = new std_msgs.String();
+    msg.setData("Hello!");
+    publisher.publish(msg);
+} else {
+    System.out.println("Timeout: No subscriber found");
+}
+```
+
+### Discovery Callbacks
+
+Get notified when a subscriber is matched with your publisher:
+
+```java
+ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic);
+
+// Set callback that fires when a subscriber is discovered
+publisher.setOnPublicationMatchedCallback(() -> {
+    System.out.println("Subscriber discovered!");
+});
+```
+
+**Note:** If a subscriber is already matched when you set the callback, it will fire immediately.
+
+### Checking Subscriber Status
+
+You can check how many subscribers are currently matched:
+
+```java
+int matchedSubscribers = publisher.getPublicationMatchedStatus();
+System.out.println("Currently matched with " + matchedSubscribers + " subscriber(s)");
+```
+
 ## Destroying a ROS2Publisher
 A publisher is destroyed when the node used to create the publisher is closed. In most cases it is not necessary to explicitly destroy a publisher. However, in case you want to release the resources held by a publisher before closing the node, ROS2Node provides the destroyPublisher(publisher) method.
 

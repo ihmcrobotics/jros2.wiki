@@ -131,6 +131,54 @@ System.out.println("Average age: " + stats.getMean() + " ms");
 subscription.resetStatistics();
 ```
 
+## Publisher Discovery
+
+### Waiting for a Publisher
+
+You can wait for a publisher to be discovered before continuing execution:
+
+```java
+ROS2Subscription<std_msgs.String> subscription = node.createSubscription(topic, reader -> {
+    std_msgs.String msg = reader.read();
+    System.out.println(msg.getData());
+});
+
+// Wait up to 5000ms for a publisher to be discovered
+boolean discovered = subscription.waitForPublisher(5000);
+if (discovered) {
+    System.out.println("Publisher found!");
+} else {
+    System.out.println("Timeout: No publisher found");
+}
+```
+
+### Discovery Callbacks
+
+Get notified when a publisher is matched with your subscription:
+
+```java
+ROS2Subscription<std_msgs.String> subscription = node.createSubscription(topic, reader -> {
+    std_msgs.String msg = reader.read();
+    System.out.println(msg.getData());
+});
+
+// Set callback that fires when a publisher is discovered
+subscription.setOnSubscriptionMatchedCallback(() -> {
+    System.out.println("Publisher discovered!");
+});
+```
+
+**Note:** If a publisher is already matched when you set the callback, it will fire immediately.
+
+### Checking Publisher Status
+
+You can check how many publishers are currently matched:
+
+```java
+int matchedPublishers = subscription.getSubscriptionMatchedStatus();
+System.out.println("Currently matched with " + matchedPublishers + " publisher(s)");
+```
+
 ## Destroying a ROS2Subscription
 A subscription is destroyed when the node used to create the subscription is closed. In most cases it is not necessary to explicitly destroy a subscription. However, in case you want to release the resources held by a subscription before closing the node, ROS2Node provides the destroySubscription(subscription) method.
 

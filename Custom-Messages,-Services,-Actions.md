@@ -28,7 +28,7 @@ pluginManagement {
 ```kotlin
 plugins {
     id("java")
-    id("us.ihmc.jros2.generator") version "1.1.996" // Use latest version
+    id("us.ihmc.jros2.generator") version "1.2.0" // Use latest version
 }
 ```
 
@@ -94,12 +94,14 @@ Run the Gradle task:
 ./gradlew generateMyMessages
 ```
 
-This generates Java classes in the format: `my_interfaces.msg.dds.MyPoint3D`
+This generates Java classes in the format: `my_interfaces.MyPoint3D`
+
+**Note:** In versions before 1.2.0, classes were generated as `my_interfaces.msg.dds.MyPoint3D`
 
 ### Use Generated Messages
 
 ```java
-import my_interfaces.msg.dds.MyPoint3D;
+import my_interfaces.MyPoint3D;
 import us.ihmc.jros2.*;
 
 public class Example {
@@ -269,8 +271,8 @@ my_interfaces/MyPoint3D[] point_list
 After generation, use it like:
 
 ```java
-import my_interfaces.msg.dds.MyPoint3DList;
-import my_interfaces.msg.dds.MyPoint3D;
+import my_interfaces.MyPoint3DList;
+import my_interfaces.MyPoint3D;
 
 MyPoint3DList pointList = new MyPoint3DList();
 

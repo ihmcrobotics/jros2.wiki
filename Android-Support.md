@@ -4,9 +4,11 @@ jros2 provides full Android support, allowing you to create ROS 2 nodes, publish
 
 ## Requirements
 
-- **Android API Level**: Minimum SDK 26 (Android 8.0)
+- **Android API Level**: Minimum SDK 26 (Android 8.0), Compile SDK 35
 - **Architectures**: arm64-v8a (ARM 64-bit) and x86_64 (emulator)
 - **Java Version**: Java 17 with core library desugaring
+- **Gradle**: 8.0+ (tested with Gradle 9.4.1)
+- **Android Gradle Plugin**: 8.0+
 
 ## Gradle Setup
 
@@ -40,7 +42,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     // jros2 Android library
-    implementation("us.ihmc:jros2-android:1.1.996") // Replace with latest version
+    implementation("us.ihmc:jros2-android:1.2.0") // Replace with latest version
 }
 ```
 
