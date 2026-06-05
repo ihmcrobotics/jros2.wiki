@@ -15,26 +15,24 @@ You can specify a Quality of Service profile when creating a publisher:
 
 ```java
 ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/my_topic", std_msgs.String.class);
-ROS2QoSProfile qos = ROS2QoSProfile.SENSOR_DATA(); // Preset QoS profile
+ROS2QoSProfile qos = ROS2QoSProfile.BEST_EFFORT; // or DEFAULT, RELIABLE
 
 ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic, qos);
 ```
 
 Available preset QoS profiles:
-- `ROS2QoSProfile.DEFAULT()` - Reliable, volatile (default)
-- `ROS2QoSProfile.SENSOR_DATA()` - Best effort, volatile
-- `ROS2QoSProfile.PARAMETERS()` - Reliable, volatile
-- `ROS2QoSProfile.SERVICES()` - Reliable, volatile
-- `ROS2QoSProfile.PARAMETER_EVENTS()` - Reliable, volatile
-- `ROS2QoSProfile.SYSTEM_DEFAULT()` - System default QoS
+- `ROS2QoSProfile.DEFAULT` — system defaults
+- `ROS2QoSProfile.RELIABLE` — reliable delivery
+- `ROS2QoSProfile.BEST_EFFORT` — best effort (typical for sensor streams)
 
-You can also create custom QoS profiles:
+You can also build custom QoS profiles:
 
 ```java
 ROS2QoSProfile customQos = new ROS2QoSProfile();
-customQos.setReliability(ROS2QoSProfile.Reliability.BEST_EFFORT);
-customQos.setDurability(ROS2QoSProfile.Durability.TRANSIENT_LOCAL);
-customQos.setHistory(ROS2QoSProfile.History.KEEP_LAST, 10); // Keep last 10 messages
+customQos.reliability(ROS2QoSProfile.Reliability.BEST_EFFORT);
+customQos.durability(ROS2QoSProfile.Durability.TRANSIENT_LOCAL);
+customQos.history(ROS2QoSProfile.History.KEEP_LAST);
+customQos.depth(10);
 
 ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic, customQos);
 ```

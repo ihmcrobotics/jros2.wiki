@@ -17,7 +17,7 @@ From the Fast-DDS documentation (3.2.2):
 ### Enable / Disable
 - Java system property: Set `fastdds.intraprocess.delivery` to `true`
 - Environment variable: Set `FASTDDS_INRAPROCESS_DELIVERY` to `true`
-- jros2.properties file: [see here](https://github.com/ihmcrobotics/jros2/wiki/Settings-File)
+- [jros2 Settings](jros2-Settings.md) for configuration details
 
 The settings take effect in that order, with Java system property being highest priority.
 

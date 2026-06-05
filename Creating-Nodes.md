@@ -110,7 +110,7 @@ AsyncROS2Node asyncNode = new AsyncROS2Node("async_node");
 
 // Create publisher with queue capacity
 ROS2Topic<std_msgs.Float64> topic = new ROS2Topic<>("/fast_data", std_msgs.Float64.class);
-AsyncROS2Publisher<std_msgs.Float64> publisher = asyncNode.createPublisher(topic, 100); // Queue capacity
+AsyncROS2Publisher<std_msgs.Float64> publisher = asyncNode.createPublisher(topic, ROS2QoSProfile.DEFAULT, 100);
 
 // Non-blocking publish
 std_msgs.Float64 msg = new std_msgs.Float64();

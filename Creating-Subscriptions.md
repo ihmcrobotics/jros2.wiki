@@ -48,7 +48,7 @@ You can specify a Quality of Service profile when creating a subscription:
 
 ```java
 ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/my_topic", std_msgs.String.class);
-ROS2QoSProfile qos = ROS2QoSProfile.SENSOR_DATA();
+ROS2QoSProfile qos = ROS2QoSProfile.BEST_EFFORT;
 
 node.createSubscription(topic, qos, reader -> {
     std_msgs.String msg = reader.read();

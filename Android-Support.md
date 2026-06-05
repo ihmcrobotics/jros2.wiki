@@ -57,7 +57,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     // jros2 Android library
-    implementation("us.ihmc:jros2-android:1.2.0") // Replace with latest version
+    implementation("us.ihmc:jros2-android:1.2.2") // Replace with latest version
 }
 ```
 
@@ -88,13 +88,13 @@ public class MainActivity extends AppCompatActivity {
         ros2Node = new ROS2Node("android_node");
 
         // Create topic and publisher
-        ROS2Topic<example_interfaces.String> topic =
-            new ROS2Topic<>("/android_topic", example_interfaces.String.class);
-        ROS2Publisher<example_interfaces.String> publisher =
+        ROS2Topic<example_interfaces.String_> topic =
+            new ROS2Topic<>("/android_topic", example_interfaces.String_.class);
+        ROS2Publisher<example_interfaces.String_> publisher =
             ros2Node.createPublisher(topic);
 
         // Create message
-        example_interfaces.String msg = new example_interfaces.String();
+        example_interfaces.String_ msg = new example_interfaces.String_();
 
         // Start publishing thread
         publishThread = new Thread(() -> {

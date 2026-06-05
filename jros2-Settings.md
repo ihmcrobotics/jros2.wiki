@@ -2,13 +2,14 @@ jros2 provides multiple ways to configure ROS 2 settings such as domain ID, with
 
 ## Configuration Priority
 
-Settings are loaded in this order (later sources override earlier ones):
+Settings are loaded in this order (first match wins):
 
-1. Default values
-2. Environment variables (`ROS_DOMAIN_ID`)
-3. Properties file (`jros2.properties`)
-4. System properties (`-Dfastdds.domain.id=...`)
-5. Constructor parameters (highest priority)
+1. **System properties** (e.g. `-Dros.domain.id=42`)
+2. **Environment variables** (e.g. `ROS_DOMAIN_ID`)
+3. **`jros2.properties` file**
+4. **Defaults**
+
+Passing `domainId` to `new ROS2Node(name, domainId)` always uses that value for that node (independent of the above).
 
 ## Domain ID Configuration
 
@@ -21,22 +22,22 @@ ROS2Node node = new ROS2Node("my_node", 42); // Domain ID 42
 ### Method 2: System Property
 
 ```bash
-java -Dfastdds.domain.id=42 -jar myapp.jar
+java -Dros.domain.id=42 -jar myapp.jar
 ```
 
 Or in code before creating nodes:
 
 ```java
-System.setProperty("fastdds.domain.id", "42");
+System.setProperty("ros.domain.id", "42");
 ROS2Node node = new ROS2Node("my_node");
 ```
 
 ### Method 3: Properties File
 
-Create `jros2.properties` in your working directory or classpath:
+Create `jros2.properties` in the working directory, classpath (`src/main/resources/`), or `~/.ihmc/jros2.properties`:
 
 ```properties
-fastdds.domain.id=42
+jros2.ros.domain.id=42
 ```
 
 ### Method 4: Environment Variable
@@ -58,26 +59,10 @@ System.setProperty("fastdds.intraprocess.delivery", "true");
 
 Or in `jros2.properties`:
 ```properties
-fastdds.intraprocess.delivery=true
+jros2.fastdds.intraprocess.delivery=true
 ```
 
-See [Intraprocess Delivery](https://github.com/ihmcrobotics/jros2/wiki/Intraprocess-Delivery) for more details.
-
-### Shared Memory Transport
-
-Disable shared memory transport (enabled by default):
-
-```java
-System.setProperty("fastdds.shm.enabled", "false");
-```
-
-### Profile Name
-
-Set a custom Fast-DDS XML profile:
-
-```java
-System.setProperty("fastdds.profile.name", "my_custom_profile");
-```
+See [Intraprocess Delivery](Intraprocess-Delivery.md) for caveats (blocking publish when enabled).
 
 ### Interface Whitelist
 
@@ -99,7 +84,7 @@ System.setProperty("fastdds.interface.whitelist", "192.168.1.0/24");
 
 Or in `jros2.properties`:
 ```properties
-fastdds.interface.whitelist=192.168.1.100, eth0
+jros2.fastdds.interface.whitelist=192.168.1.100, eth0
 ```
 
 **Supported formats:**
@@ -119,33 +104,22 @@ System.setProperty("jros2.node.printout", "false");
 
 ## Programmatic Configuration
 
-For more control, use `jros2Settings` classes:
+The default source order is built in — you normally only need `jros2.load()` (called automatically) and `jros2.get()`:
 
 ```java
-import us.ihmc.jros2.*;
-
-// Priority-based settings
-jros2Settings[] settings = new jros2Settings[] {
-    new jros2SettingsProp(),     // System properties (highest priority)
-    new jros2SettingsFile(),     // jros2.properties file
-    new jros2SettingsEnv(),      // Environment variables
-    new jros2SettingsDefault()   // Defaults (lowest priority)
-};
-
-jros2 instance = new jros2(settings);
-
-// Now use jros2.get() to access the singleton
-ROS2Node node = new ROS2Node("my_node");
+jros2 config = jros2.get();
+System.out.println("Domain ID: " + config.rosDomainId());
+System.out.println("Intraprocess: " + config.intraprocessDelivery());
 ```
 
 ## All Available Settings
 
-| Setting | Property Name | Environment Variable | Default |
-|---------|---------------|---------------------|---------|
-| Domain ID | `fastdds.domain.id` | `ROS_DOMAIN_ID` | 0 |
-| Intraprocess Delivery | `fastdds.intraprocess.delivery` | - | false |
-| Interface Whitelist | `fastdds.interface.whitelist` | - | - |
-| Node Printout | `jros2.node.printout` | - | true |
+| Setting | System Property | Environment Variable | jros2.properties key | Default |
+|---------|-----------------|---------------------|----------------------|---------|
+| Domain ID | `ros.domain.id` | `ROS_DOMAIN_ID` | `jros2.ros.domain.id` | 0 |
+| Intraprocess Delivery | `fastdds.intraprocess.delivery` | `FASTDDS_INRAPROCESS_DELIVERY` | `jros2.fastdds.intraprocess.delivery` | false |
+| Interface Whitelist | `fastdds.interface.whitelist` | `FASTDDS_INTERFACE_WHITELIST` | `jros2.fastdds.interface.whitelist` | (none) |
+| Node Printout | `jros2.node.printout` | — | — | true |
 
 ## Android Configuration
 
@@ -158,7 +132,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         
         // Configure before creating nodes
-        System.setProperty("fastdds.domain.id", "42");
+        System.setProperty("ros.domain.id", "42");
         System.setProperty("fastdds.intraprocess.delivery", "true");
         
         ROS2Node node = new ROS2Node("android_node");
@@ -190,13 +164,10 @@ Create `jros2.properties` in your project root or classpath:
 
 ```properties
 # ROS 2 Domain ID
-fastdds.domain.id=100
+jros2.ros.domain.id=100
 
 # Enable intraprocess delivery for better performance
-fastdds.intraprocess.delivery=true
-
-# Disable shared memory if having issues
-# fastdds.shm.enabled=false
+jros2.fastdds.intraprocess.delivery=true
 ```
 
 ## Troubleshooting

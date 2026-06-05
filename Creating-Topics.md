@@ -9,7 +9,7 @@ Example topic names:
 ## Creating a ROS2Topic
 To create a ROS2Topic, pass a name (**with a leading forward-slash**) and the ROS2Message type class.
 ```java
-ROS2Topic<Int32> topic = new ROS2Topic("/my_topic", Int32.class);
+ROS2Topic<std_msgs.Int32> topic = new ROS2Topic<>("/my_topic", std_msgs.Int32.class);
 ```
 
 It is possible to create a ROS2Topic building off of another ROS2Topic.
@@ -23,17 +23,17 @@ ROS2Topic<?> colorTopic = cameraTopic.appendedWith("color");
  // Topic: /camera1/depth (untyped)
 ROS2Topic<?> depthTopic = cameraTopic.appendedWith("depth");
 
- // Topic: /camera1/color/image_raw (type Image)
-ROS2Topic<Image> colorImageTopic = colorTopic.appendedWith("image_raw").withType(Image.class);
+ // Topic: /camera1/color/image_raw (type sensor_msgs.Image)
+ROS2Topic<sensor_msgs.Image> colorImageTopic = colorTopic.appendedWith("image_raw").withType(sensor_msgs.Image.class);
 
- // Topic: /camera1/color/camera_info (type CameraInfo)
-ROS2Topic<CameraInfo> colorInfoTopic = colorTopic.appendedWith("camera_info").withType(CameraInfo.class);
+ // Topic: /camera1/color/camera_info (type sensor_msgs.CameraInfo)
+ROS2Topic<sensor_msgs.CameraInfo> colorInfoTopic = colorTopic.appendedWith("camera_info").withType(sensor_msgs.CameraInfo.class);
 
- // Topic: /camera1/depth/image_raw (type Image)
-ROS2Topic<Image> depthImageTopic = depthTopic.appendedWith("image_raw").withType(Image.class);
+ // Topic: /camera1/depth/image_raw (type sensor_msgs.Image)
+ROS2Topic<sensor_msgs.Image> depthImageTopic = depthTopic.appendedWith("image_raw").withType(sensor_msgs.Image.class);
 
- // Topic: /camera1/depth/camera_info (type CameraInfo)
-ROS2Topic<CameraInfo> depthInfoTopic = depthTopic.appendedWith("camera_info").withType(CameraInfo.class);
+ // Topic: /camera1/depth/camera_info (type sensor_msgs.CameraInfo)
+ROS2Topic<sensor_msgs.CameraInfo> depthInfoTopic = depthTopic.appendedWith("camera_info").withType(sensor_msgs.CameraInfo.class);
 ```
 
 Note: A ROS2Topic must have a class type declared (use #withType(Class) or pass it into the constructor) in order to use it with a [ROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Creating-Publishers) or [ROS2Subscription](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions).

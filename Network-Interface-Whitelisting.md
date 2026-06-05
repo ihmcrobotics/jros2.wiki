@@ -35,7 +35,7 @@ System.setProperty("fastdds.interface.whitelist", "192.168.1.0/24");
 Add to `jros2.properties`:
 
 ```properties
-fastdds.interface.whitelist=192.168.1.100, eth0
+jros2.fastdds.interface.whitelist=192.168.1.100, eth0
 ```
 
 ### Programmatic Configuration
@@ -274,7 +274,10 @@ System.setProperty("fastdds.interface.whitelist", "192.168.1.100");
 ROS2Node subNode = new ROS2Node("subscriber");
 ROS2Subscription<std_msgs.String> sub = subNode.createSubscription(
     new ROS2Topic<>("/test", std_msgs.String.class),
-    msg -> System.out.println("Received: " + msg.getData()));
+    reader -> {
+        std_msgs.String msg = reader.read();
+        System.out.println("Received: " + msg.getData());
+    });
 
 // Publish test message
 std_msgs.String msg = new std_msgs.String();

@@ -30,7 +30,9 @@ AsyncROS2Node node = new AsyncROS2Node("async_node", 42);
 
 ## Creating an AsyncROS2Publisher
 
-### Default Queue Capacity (32 messages)
+### Default Queue Capacity (64 messages)
+
+When you omit queue capacity, `createPublisher(topic, qos)` uses a default of **64** messages.
 
 ```java
 import us.ihmc.jros2.*;
@@ -53,7 +55,7 @@ For higher-frequency publishing, increase the queue capacity:
 
 ```java
 // Create publisher with 100-message queue
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 100);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 100);
 ```
 
 Choose queue capacity based on:
@@ -87,7 +89,7 @@ while (running) {
 
 ```java
 AsyncROS2Node node = new AsyncROS2Node("async_node");
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 100);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 100);
 
 Float64 msg = new Float64();
 
@@ -137,7 +139,7 @@ The publish thread runs at `Thread.NORM_PRIORITY + 1` (slightly elevated priorit
 If the queue fills up (publishing faster than the background thread can process), messages will be **dropped** instead of blocking:
 
 ```java
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 10);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 10);
 
 // Publish 100 messages rapidly
 for (int i = 0; i < 100; i++) {
@@ -157,7 +159,7 @@ a time-consuming subscription callback.
 
 1. **Increase queue capacity**:
    ```java
-   AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 200);
+   AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 200);
    ```
 
 2. **Reduce publish rate**:
@@ -204,17 +206,17 @@ node.createSubscription(topic, reader -> {
 
 ### Queue Capacity
 
-Default: **32 messages**
+Default: **64 messages** (when queue capacity is omitted)
 
 ```java
 // Small queue for low-rate publishing (10-50 Hz)
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 16);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 16);
 
 // Medium queue for moderate-rate publishing (100-500 Hz)
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 64);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 64);
 
 // Large queue for high-rate publishing (1000+ Hz)
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 256);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 256);
 ```
 
 ### QoS Profiles
@@ -223,15 +225,16 @@ AsyncROS2Publisher supports all standard QoS profiles:
 
 ```java
 // Reliable delivery (default)
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT(), 100);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.DEFAULT, 100);
 
 // Best-effort for high-frequency sensor data
-AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.SENSOR_DATA(), 100);
+AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, ROS2QoSProfile.BEST_EFFORT, 100);
 
 // Custom QoS
-ROS2QoSProfile qos = ROS2QoSProfile.DEFAULT()
-    .setReliability(ReliabilityKind.BEST_EFFORT)
-    .setHistory(HistoryKind.KEEP_LAST, 5);
+ROS2QoSProfile qos = new ROS2QoSProfile();
+qos.reliability(ROS2QoSProfile.Reliability.BEST_EFFORT);
+qos.history(ROS2QoSProfile.History.KEEP_LAST);
+qos.depth(5);
 AsyncROS2Publisher<Float64> publisher = node.createPublisher(topic, qos, 100);
 ```
 
@@ -281,7 +284,7 @@ public class RealtimeSensorNode {
         ROS2Topic<Imu> topic = new ROS2Topic<>("/imu/data", Imu.class);
         AsyncROS2Publisher<Imu> publisher = node.createPublisher(
             topic,
-            ROS2QoSProfile.SENSOR_DATA(),
+            ROS2QoSProfile.BEST_EFFORT,
             200  // 200 Hz with margin
         );
 
@@ -329,7 +332,7 @@ Typical performance characteristics (1000 Hz publishing, Float64 messages):
 | Average latency | 150 μs | 5 μs |
 | Max latency | 800 μs | 20 μs |
 | Jitter (std dev) | 85 μs | 3 μs |
-| Memory overhead | ~1 KB | ~32 KB (32-msg queue) |
+| Memory overhead | ~1 KB | ~64 KB (64-msg default queue) |
 | CPU usage | 2% | 4% |
 
 *Results vary based on message size, network conditions, and system load.*
