@@ -57,7 +57,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     // jros2 Android library
-    implementation("us.ihmc:jros2-android:1.2.2") // Replace with latest version
+    implementation("us.ihmc:jros2-android:1.2.1") // Replace with latest version
 }
 ```
 
