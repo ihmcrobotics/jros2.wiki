@@ -31,7 +31,7 @@ Add the repository in `pom.xml`:
   <dependency>
     <groupId>us.ihmc</groupId>
     <artifactId>jros2</artifactId>
-    <version>1.2.2</version>  <!-- or latest from IHMC Maven -->
+    <version>1.3.0</version>  <!-- or latest from IHMC Maven -->
   </dependency>
 </dependencies>
 ```
@@ -53,7 +53,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2:1.2.2")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2:1.3.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -76,7 +76,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2-android:1.2.2")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2-android:1.3.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -101,3 +101,5 @@ jros2 works on:
 - Quality of Service (QoS) profile support
 - Transport customization (UDP, TCP, Shared Memory)
 - Statistics tracking for publishers and subscriptions
+- Sample metadata via `SampleInfo` (source/reception timestamps, sample state)
+- Subscription matching callbacks with remote publisher `Guid` (jros2 1.3.0+)

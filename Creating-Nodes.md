@@ -175,6 +175,15 @@ if (node.isClosed()) {
 }
 ```
 
+## Tracking Open Nodes (jros2 1.3.0+)
+
+`ROS2Node.getActiveNodes()` returns all nodes that have been constructed and not yet closed (including `AsyncROS2Node` instances):
+
+```java
+List<ROS2Node> openNodes = ROS2Node.getActiveNodes();
+System.out.println("Open nodes: " + openNodes.size());
+```
+
 ## Platform Support
 
 ROS2Node works identically across all supported platforms:

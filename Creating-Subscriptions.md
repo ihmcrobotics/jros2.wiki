@@ -76,7 +76,28 @@ node.createSubscription(topic, reader -> {
 });
 ```
 
-### Method 3: Use subscription sampler (simplest, allocation-free)
+### Method 3: Reuse message object and read sample metadata (jros2 1.3.0+)
+
+Use `SampleInfo` to access per-sample metadata such as source and reception timestamps:
+
+```java
+std_msgs.String reusableMsg = new std_msgs.String();
+SampleInfo sampleInfo = new SampleInfo();
+
+node.createSubscription(topic, reader -> {
+    if (reader.read(reusableMsg, sampleInfo)) {
+        System.out.println(reusableMsg.getData());
+        System.out.println("Source timestamp (ns): " + sampleInfo.getSourceTimestampNanos());
+    }
+});
+
+// Close SampleInfo when the subscription/node is no longer needed
+sampleInfo.close();
+```
+
+You can also call `subscription.read(msg, sampleInfo)` when polling a subscription outside its callback.
+
+### Method 4: Use subscription sampler (simplest, allocation-free)
 ```java
 node.createSubscriptionSampler(topic, msg -> {
     // msg is automatically reused
@@ -154,7 +175,9 @@ if (discovered) {
 
 ### Discovery Callbacks
 
-Get notified when a publisher is matched with your subscription:
+Get notified when a publisher is matched with your subscription.
+
+**Simple callback** (fires on match only):
 
 ```java
 ROS2Subscription<std_msgs.String> subscription = node.createSubscription(topic, reader -> {
@@ -167,6 +190,24 @@ subscription.setOnSubscriptionMatchedCallback(() -> {
     System.out.println("Publisher discovered!");
 });
 ```
+
+**Match and unmatch events** (jros2 1.3.0+):
+
+Pass a `ROS2SubscriptionMatchedCallback` when creating the subscription to receive match and removal events, including the remote publisher's `Guid`:
+
+```java
+node.createSubscription(topic, reader -> {
+    std_msgs.String msg = reader.read();
+    System.out.println(msg.getData());
+}, (subscription, publicationGuid, matched) -> {
+    if (matched)
+        System.out.println("Publisher matched");
+    else
+        System.out.println("Publisher removed");
+});
+```
+
+For custom QoS, use the four-argument overload: `createSubscription(topic, callback, matchedCallback, qosProfile)`.
 
 **Note:** If a publisher is already matched when you set the callback, it will fire immediately.
 
