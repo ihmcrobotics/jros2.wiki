@@ -40,7 +40,7 @@ dependencyResolutionManagement {
 ```kotlin
 plugins {
     id("java")
-    id("us.ihmc.jros2.generator") version "1.3.0" // Use latest version
+    id("us.ihmc.jros2.generator") version "1.4.0" // Use latest version
 }
 ```
 
@@ -109,6 +109,8 @@ Run the Gradle task:
 This generates Java classes in the format: `my_interfaces.MyPoint3D`
 
 **Note:** In versions before 1.2.0, classes were generated as `my_interfaces.msg.dds.MyPoint3D`
+
+**jros2 1.4.0+:** Generated messages include copy constructors. After regeneration, orphaned generated files are removed automatically. To wipe the output directory before generation (only when `outputDir` contains generated files exclusively), set `cleanOutputDir = true` on the `jros2GenTask`.
 
 ### Use Generated Messages
 

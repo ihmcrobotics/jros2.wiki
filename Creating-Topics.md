@@ -37,3 +37,23 @@ ROS2Topic<sensor_msgs.CameraInfo> depthInfoTopic = depthTopic.appendedWith("came
 ```
 
 Note: A ROS2Topic must have a class type declared (use #withType(Class) or pass it into the constructor) in order to use it with a [ROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Creating-Publishers) or [ROS2Subscription](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions).
+
+## Topic QoS (jros2 1.4.0+)
+
+A topic can carry a suggested QoS profile. It propagates through `appendedWith`, `withModule`, `withSuffix`, `withOutput`, and related transforms unless overridden with `withQoS()`:
+
+```java
+ROS2Topic<sensor_msgs.Image> imageTopic = new ROS2Topic<>("/camera/image", sensor_msgs.Image.class)
+    .withQoS(ROS2QoSProfile.BEST_EFFORT);
+
+// QoS propagates to derived topics
+ROS2Topic<sensor_msgs.Image> rawTopic = imageTopic.appendedWith("raw");
+
+// Publishers and subscriptions use topic.getQoS() by default
+ROS2Publisher<sensor_msgs.Image> publisher = node.createPublisher(rawTopic);
+ROS2Subscription<sensor_msgs.Image> subscription = node.createSubscription(rawTopic, reader -> {
+    sensor_msgs.Image msg = reader.read();
+});
+```
+
+To override QoS for a single endpoint, pass an explicit `ROS2QoSProfile` to `createPublisher` or `createSubscription`, or call `topic.withQoS(...)`.

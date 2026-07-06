@@ -266,21 +266,21 @@ Test that nodes can communicate:
 // Publisher
 System.setProperty("fastdds.interface.whitelist", "192.168.1.100");
 ROS2Node pubNode = new ROS2Node("publisher");
-ROS2Publisher<std_msgs.String> pub = pubNode.createPublisher(
-    new ROS2Topic<>("/test", std_msgs.String.class));
+ROS2Publisher<std_msgs.String_> pub = pubNode.createPublisher(
+    new ROS2Topic<>("/test", std_msgs.String_.class));
 
 // Subscriber (in another process with same whitelist)
 System.setProperty("fastdds.interface.whitelist", "192.168.1.100");
 ROS2Node subNode = new ROS2Node("subscriber");
-ROS2Subscription<std_msgs.String> sub = subNode.createSubscription(
-    new ROS2Topic<>("/test", std_msgs.String.class),
+ROS2Subscription<std_msgs.String_> sub = subNode.createSubscription(
+    new ROS2Topic<>("/test", std_msgs.String_.class),
     reader -> {
-        std_msgs.String msg = reader.read();
+        std_msgs.String_ msg = reader.read();
         System.out.println("Received: " + msg.getData());
     });
 
 // Publish test message
-std_msgs.String msg = new std_msgs.String();
+std_msgs.String_ msg = new std_msgs.String_();
 msg.setData("Hello through whitelisted interface!");
 pub.publish(msg);
 ```

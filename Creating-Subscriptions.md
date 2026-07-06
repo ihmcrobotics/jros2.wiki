@@ -47,11 +47,23 @@ node.createSubscriptionSampler(topic, msg -> {
 You can specify a Quality of Service profile when creating a subscription:
 
 ```java
-ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/my_topic", std_msgs.String.class);
+ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/my_topic", std_msgs.String_.class);
 ROS2QoSProfile qos = ROS2QoSProfile.BEST_EFFORT;
 
 node.createSubscription(topic, qos, reader -> {
-    std_msgs.String msg = reader.read();
+    std_msgs.String_ msg = reader.read();
+    System.out.println(msg.getData());
+});
+```
+
+**Topic QoS (jros2 1.4.0+):** QoS attached to the topic with `withQoS()` is used by default when you omit an explicit QoS argument:
+
+```java
+ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/my_topic", std_msgs.String_.class)
+    .withQoS(ROS2QoSProfile.BEST_EFFORT);
+
+node.createSubscription(topic, reader -> {
+    std_msgs.String_ msg = reader.read();
     System.out.println(msg.getData());
 });
 ```
@@ -61,14 +73,14 @@ node.createSubscription(topic, qos, reader -> {
 ### Method 1: Allocate new message each time
 ```java
 node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read(); // Allocates new message
+    std_msgs.String_ msg = reader.read(); // Allocates new message
     System.out.println(msg.getData());
 });
 ```
 
 ### Method 2: Reuse message object (allocation-free)
 ```java
-std_msgs.String reusableMsg = new std_msgs.String();
+std_msgs.String_ reusableMsg = new std_msgs.String_();
 
 node.createSubscription(topic, reader -> {
     reader.read(reusableMsg); // Reuses the message object
@@ -81,7 +93,7 @@ node.createSubscription(topic, reader -> {
 Use `SampleInfo` to access per-sample metadata such as source and reception timestamps:
 
 ```java
-std_msgs.String reusableMsg = new std_msgs.String();
+std_msgs.String_ reusableMsg = new std_msgs.String_();
 SampleInfo sampleInfo = new SampleInfo();
 
 node.createSubscription(topic, reader -> {
@@ -124,7 +136,7 @@ if (subscription.hasHadData()) {
 Read and discard all but the most recent message:
 
 ```java
-std_msgs.String msg = new std_msgs.String();
+std_msgs.String_ msg = new std_msgs.String_();
 int messagesSkipped = subscription.readLatest(msg);
 System.out.println("Skipped " + messagesSkipped + " messages, got latest: " + msg.getData());
 ```
@@ -159,8 +171,8 @@ subscription.resetStatistics();
 You can wait for a publisher to be discovered before continuing execution:
 
 ```java
-ROS2Subscription<std_msgs.String> subscription = node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read();
+ROS2Subscription<std_msgs.String_> subscription = node.createSubscription(topic, reader -> {
+    std_msgs.String_ msg = reader.read();
     System.out.println(msg.getData());
 });
 
@@ -180,8 +192,8 @@ Get notified when a publisher is matched with your subscription.
 **Simple callback** (fires on match only):
 
 ```java
-ROS2Subscription<std_msgs.String> subscription = node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read();
+ROS2Subscription<std_msgs.String_> subscription = node.createSubscription(topic, reader -> {
+    std_msgs.String_ msg = reader.read();
     System.out.println(msg.getData());
 });
 
@@ -197,7 +209,7 @@ Pass a `ROS2SubscriptionMatchedCallback` when creating the subscription to recei
 
 ```java
 node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read();
+    std_msgs.String_ msg = reader.read();
     System.out.println(msg.getData());
 }, (subscription, publicationGuid, matched) -> {
     if (matched)
@@ -234,7 +246,7 @@ Subscription callbacks are thread-safe and called from internal ROS 2 threads. I
 ### Desktop applications
 ```java
 node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read();
+    std_msgs.String_ msg = reader.read();
     
     // Update shared state with proper synchronization
     synchronized (lock) {
@@ -246,7 +258,7 @@ node.createSubscription(topic, reader -> {
 ### Android applications
 ```java
 node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read();
+    std_msgs.String_ msg = reader.read();
     
     // Update UI on main thread
     runOnUiThread(() -> {
@@ -260,7 +272,7 @@ node.createSubscription(topic, reader -> {
 ### Simple subscriber
 ```java
 try (ROS2Node node = new ROS2Node("subscriber")) {
-    ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/chatter", std_msgs.String.class);
+    ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/chatter", std_msgs.String_.class);
     
     node.createSubscriptionSampler(topic, msg -> {
         System.out.println("Received: " + msg.getData());
@@ -286,7 +298,7 @@ node.createSubscriptionSampler(
 );
 
 node.createSubscriptionSampler(
-    new ROS2Topic<>("/topic3", std_msgs.String.class),
+    new ROS2Topic<>("/topic3", std_msgs.String_.class),
     msg -> System.out.println("Topic 3: " + msg.getData())
 );
 ```

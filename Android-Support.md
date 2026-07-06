@@ -57,7 +57,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     // jros2 Android library
-    implementation("us.ihmc:jros2-android:1.3.0") // Replace with latest version
+    implementation("us.ihmc:jros2-android:1.4.0") // Replace with latest version
 }
 ```
 
@@ -139,10 +139,10 @@ Create a subscription to receive messages:
 
 ```java
 ROS2Node node = new ROS2Node("android_subscriber");
-ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/chatter", std_msgs.String.class);
+ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/chatter", std_msgs.String_.class);
 
 node.createSubscription(topic, reader -> {
-    std_msgs.String msg = reader.read();
+    std_msgs.String_ msg = reader.read();
 
     // Update UI on main thread
     runOnUiThread(() -> {

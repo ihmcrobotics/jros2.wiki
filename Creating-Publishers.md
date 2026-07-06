@@ -14,10 +14,19 @@ ROS2Publisher<std_msgs.Int32> publisher = node.createPublisher(topic);
 You can specify a Quality of Service profile when creating a publisher:
 
 ```java
-ROS2Topic<std_msgs.String> topic = new ROS2Topic<>("/my_topic", std_msgs.String.class);
+ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/my_topic", std_msgs.String_.class);
 ROS2QoSProfile qos = ROS2QoSProfile.BEST_EFFORT; // or DEFAULT, RELIABLE
 
-ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic, qos);
+ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic, qos);
+```
+
+**Topic QoS (jros2 1.4.0+):** You can also attach a QoS profile to the topic itself with `withQoS()`. Publishers and subscriptions created from that topic use `topic.getQoS()` by default:
+
+```java
+ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/my_topic", std_msgs.String_.class)
+    .withQoS(ROS2QoSProfile.BEST_EFFORT);
+
+ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic); // uses BEST_EFFORT
 ```
 
 Available preset QoS profiles:
@@ -34,7 +43,7 @@ customQos.durability(ROS2QoSProfile.Durability.TRANSIENT_LOCAL);
 customQos.history(ROS2QoSProfile.History.KEEP_LAST);
 customQos.depth(10);
 
-ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic, customQos);
+ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic, customQos);
 ```
 
 ## Publishing a Message
@@ -60,14 +69,14 @@ All of the API in jros2 is designed to be thread safe. ROS2Publisher contains a 
 You can wait for a subscriber to be discovered before publishing:
 
 ```java
-ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic);
+ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic);
 
 // Wait up to 5000ms for a subscriber to be discovered
 boolean discovered = publisher.waitForSubscriber(5000);
 if (discovered) {
     System.out.println("Subscriber found!");
 
-    std_msgs.String msg = new std_msgs.String();
+    std_msgs.String_ msg = new std_msgs.String_();
     msg.setData("Hello!");
     publisher.publish(msg);
 } else {
@@ -80,7 +89,7 @@ if (discovered) {
 Get notified when a subscriber is matched with your publisher:
 
 ```java
-ROS2Publisher<std_msgs.String> publisher = node.createPublisher(topic);
+ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic);
 
 // Set callback that fires when a subscriber is discovered
 publisher.setOnPublicationMatchedCallback(() -> {

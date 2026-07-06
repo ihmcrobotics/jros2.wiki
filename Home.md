@@ -31,7 +31,7 @@ Add the repository in `pom.xml`:
   <dependency>
     <groupId>us.ihmc</groupId>
     <artifactId>jros2</artifactId>
-    <version>1.3.0</version>  <!-- or latest from IHMC Maven -->
+    <version>1.4.0</version>  <!-- or latest from IHMC Maven -->
   </dependency>
 </dependencies>
 ```
@@ -53,7 +53,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2:1.3.0")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2:1.4.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -76,7 +76,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2-android:1.3.0")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2-android:1.4.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -99,7 +99,9 @@ jros2 works on:
 - Allocation-free publishing with AsyncROS2Node
 - Intraprocess delivery for zero-copy communication
 - Quality of Service (QoS) profile support
+- Topic-level QoS on `ROS2Topic` — define QoS once and have it propagate to publishers/subscriptions (jros2 1.4.0+)
+- Bundled `std_msgs` types use `String_` and `Byte_` for Java-reserved names (jros2 1.4.0+)
 - Transport customization (UDP, TCP, Shared Memory)
 - Statistics tracking for publishers and subscriptions
-- Sample metadata via `SampleInfo` (source/reception timestamps, sample state)
+- Sample metadata via `SampleInfo` (source/reception timestamps, sample state) (jros2 1.3.0+)
 - Subscription matching callbacks with remote publisher `Guid` (jros2 1.3.0+)
