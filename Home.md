@@ -31,7 +31,7 @@ Add the repository in `pom.xml`:
   <dependency>
     <groupId>us.ihmc</groupId>
     <artifactId>jros2</artifactId>
-    <version>1.4.0</version>  <!-- or latest from IHMC Maven -->
+    <version>1.5.0</version>  <!-- or latest from IHMC Maven -->
   </dependency>
 </dependencies>
 ```
@@ -53,7 +53,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2:1.4.0")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2:1.5.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -76,7 +76,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2-android:1.4.0")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2-android:1.5.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -90,11 +90,14 @@ jros2 works on:
 - **macOS** (macOS 13+, Intel and Apple Silicon)
 - **Android** (Android 8.0+ / API 26+, arm64-v8a and x86_64)
 
+ROS 2 compatible and tested distros: `foxy`, `humble`, `jazzy`, `kilted`, `lyrical` (jros2 1.5.0+).
+On Foxy, ros2→jros2 interop is tested; jros2→`ros2 topic echo` is covered on Humble+.
+
 ## Features
 
 - Pure Java ROS 2 implementation
 - No ROS 2 installation required
-- Native library support for all platforms
+- Native library support for all platforms (Fast-DDS `3.6.2` via hand-written JNI) (jros2 1.5.0+)
 - Thread-safe API
 - Allocation-free publishing with AsyncROS2Node
 - Intraprocess delivery for zero-copy communication
@@ -105,3 +108,4 @@ jros2 works on:
 - Statistics tracking for publishers and subscriptions
 - Sample metadata via `SampleInfo` (source/reception timestamps, sample state) (jros2 1.3.0+)
 - Subscription matching callbacks with remote publisher `Guid` (jros2 1.3.0+)
+- Correct CDR size calculation for sequences of variable-size structs (e.g. `TFMessage`) (jros2 1.5.0+)

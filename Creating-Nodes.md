@@ -98,7 +98,7 @@ ROS2Node node = new ROS2Node("my_node", 0, tcpTransport);
 
 For all available transport options, see:
 - [TransportDescriptorType API](https://github.com/ihmcrobotics/jros2/blob/develop/src/main/java/us/ihmc/fastddsjava/profiles/gen/TransportDescriptorType.java)
-- [Fast-DDS Transport Configuration](https://fast-dds.docs.eprosima.com/en/v3.2.2/fastdds/xml_configuration/transports.html)
+- [Fast-DDS Transport Configuration](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/xml_configuration/transports.html)
 - [Buffer size discussion](https://github.com/eProsima/Fast-DDS/issues/3053)
 
 ## Async Nodes

@@ -40,7 +40,7 @@ dependencyResolutionManagement {
 ```kotlin
 plugins {
     id("java")
-    id("us.ihmc.jros2.generator") version "1.4.0" // Use latest version
+    id("us.ihmc.jros2.generator") version "1.5.0" // Use latest version
 }
 ```
 
@@ -314,7 +314,7 @@ When hand-writing messages, use these CDRBuffer methods:
 - `buffer.writeFloat(float)` - float32
 - `buffer.writeDouble(double)` - float64
 - `buffer.writeBoolean(boolean)` - bool
-- `buffer.writeStringAsUtf8(String)` - string
+- `buffer.writeString(StringBuilder)` - string
 
 ### Reading (Deserialization)
 - `buffer.readByte()` - int8, uint8
@@ -324,7 +324,7 @@ When hand-writing messages, use these CDRBuffer methods:
 - `buffer.readFloat()` - float32
 - `buffer.readDouble()` - float64
 - `buffer.readBoolean()` - bool
-- `buffer.readStringAsUtf8()` - string
+- `buffer.readString(StringBuilder)` - string
 
 ### Arrays
 For arrays, write/read the size first, then the elements:

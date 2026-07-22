@@ -401,6 +401,6 @@ cd src/test/docker
 
 ## Further Reading
 
-- [Fast-DDS Interface Whitelist Documentation](https://fast-dds.docs.eprosima.com/en/v3.2.2/fastdds/transport/whitelist.html)
-- [Fast-DDS Transport Configuration](https://fast-dds.docs.eprosima.com/en/v3.2.2/fastdds/xml_configuration/transports.html)
+- [Fast-DDS Interface Whitelist Documentation](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/transport/whitelist.html)
+- [Fast-DDS Transport Configuration](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/xml_configuration/transports.html)
 - [ROS 2 DDS Tuning Guide](https://docs.ros.org/en/humble/How-To-Guides/DDS-tuning.html)
