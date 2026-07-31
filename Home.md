@@ -14,7 +14,7 @@ Getting started with jros2:
 - [Complete Talker Listener Example](https://github.com/ihmcrobotics/jros2/blob/develop/examples/ros2-talker-listener/src/main/java/us/ihmc/TalkerListener.java)
 - [Android Support](https://github.com/ihmcrobotics/jros2/wiki/Android-Support)
 
-jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscriptions in Java without installing ROS 2! Just add jros2 as a Maven or Gradle dependency to your project (replace jros2-version with the latest version):
+jros2 is the easiest way to use ROS 2 from Java. Create ROS 2 publishers, subscriptions in Java without installing ROS 2! Just add jros2 as a Maven or Gradle dependency to your project:
 
 **Maven (Desktop - Linux, Windows, macOS):**
 
