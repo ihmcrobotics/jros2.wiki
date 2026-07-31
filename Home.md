@@ -97,15 +97,14 @@ On Foxy, ros2->jros2 interop is tested; jros2->`ros2 topic echo` is covered on H
 
 - Pure Java ROS 2 implementation
 - No ROS 2 installation required
-- Native library support for all platforms (Fast-DDS `3.6.2` via hand-written JNI) (jros2 1.5.0+)
+- Native library support for all platforms (Fast-DDS `3.6.2` via hand-written JNI)
 - Thread-safe API
-- Allocation-free publishing with AsyncROS2Node (including idle publish-thread wait: jros2 1.5.1+)
+- Allocation-free
 - Intraprocess delivery for zero-copy communication
 - Quality of Service (QoS) profile support
-- Topic-level QoS on `ROS2Topic` - define QoS once and have it propagate to publishers/subscriptions (jros2 1.4.0+)
-- Bundled `std_msgs` types use `String_` and `Byte_` for Java-reserved names (jros2 1.4.0+)
+- Topic-level QoS on `ROS2Topic` - define QoS once and have it propagate to publishers/subscriptions
+- Bundled `std_msgs` types use `String_` and `Byte_` for Java-reserved names
 - Transport customization (UDP, TCP, Shared Memory)
 - Statistics tracking for publishers and subscriptions
-- Sample metadata via `SampleInfo` (source/reception timestamps, sample state) (jros2 1.3.0+)
-- Subscription matching callbacks with remote publisher `Guid` (jros2 1.3.0+)
-- Correct CDR size calculation for sequences of variable-size structs (e.g. `TFMessage`) (jros2 1.5.0+)
+- Sample metadata via `SampleInfo` (source/reception timestamps, sample state)
+- Subscription matching callbacks with remote publisher `Guid`
