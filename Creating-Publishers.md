@@ -30,9 +30,9 @@ ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic); // uses
 ```
 
 Available preset QoS profiles:
-- `ROS2QoSProfile.DEFAULT` — system defaults
-- `ROS2QoSProfile.RELIABLE` — reliable delivery
-- `ROS2QoSProfile.BEST_EFFORT` — best effort (typical for sensor streams)
+- `ROS2QoSProfile.DEFAULT` - system defaults
+- `ROS2QoSProfile.RELIABLE` - reliable delivery
+- `ROS2QoSProfile.BEST_EFFORT` - best effort (typical for sensor streams)
 
 You can also build custom QoS profiles:
 

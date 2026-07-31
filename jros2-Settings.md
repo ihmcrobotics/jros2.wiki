@@ -104,7 +104,7 @@ System.setProperty("jros2.node.printout", "false");
 
 ## Programmatic Configuration
 
-The default source order is built in — you normally only need `jros2.load()` (called automatically) and `jros2.get()`:
+The default source order is built in - you normally only need `jros2.load()` (called automatically) and `jros2.get()`:
 
 ```java
 jros2 config = jros2.get();
@@ -119,7 +119,7 @@ System.out.println("Intraprocess: " + config.intraprocessDelivery());
 | Domain ID | `ros.domain.id` | `ROS_DOMAIN_ID` | `jros2.ros.domain.id` | 0 |
 | Intraprocess Delivery | `fastdds.intraprocess.delivery` | `FASTDDS_INRAPROCESS_DELIVERY` | `jros2.fastdds.intraprocess.delivery` | false |
 | Interface Whitelist | `fastdds.interface.whitelist` | `FASTDDS_INTERFACE_WHITELIST` | `jros2.fastdds.interface.whitelist` | (none) |
-| Node Printout | `jros2.node.printout` | — | — | true |
+| Node Printout | `jros2.node.printout` | - | - | true |
 
 ## Android Configuration
 

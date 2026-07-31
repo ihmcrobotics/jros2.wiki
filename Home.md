@@ -91,7 +91,7 @@ jros2 works on:
 - **Android** (Android 8.0+ / API 26+, arm64-v8a, armeabi-v7a, and x86_64) (`armeabi-v7a`: jros2 1.5.1+)
 
 ROS 2 compatible and tested distros: `foxy`, `humble`, `jazzy`, `kilted`, `lyrical` (jros2 1.5.0+).
-On Foxy, ros2→jros2 interop is tested; jros2→`ros2 topic echo` is covered on Humble+.
+On Foxy, ros2->jros2 interop is tested; jros2->`ros2 topic echo` is covered on Humble+.
 
 ## Features
 
@@ -102,7 +102,7 @@ On Foxy, ros2→jros2 interop is tested; jros2→`ros2 topic echo` is covered on
 - Allocation-free publishing with AsyncROS2Node (including idle publish-thread wait: jros2 1.5.1+)
 - Intraprocess delivery for zero-copy communication
 - Quality of Service (QoS) profile support
-- Topic-level QoS on `ROS2Topic` — define QoS once and have it propagate to publishers/subscriptions (jros2 1.4.0+)
+- Topic-level QoS on `ROS2Topic` - define QoS once and have it propagate to publishers/subscriptions (jros2 1.4.0+)
 - Bundled `std_msgs` types use `String_` and `Byte_` for Java-reserved names (jros2 1.4.0+)
 - Transport customization (UDP, TCP, Shared Memory)
 - Statistics tracking for publishers and subscriptions
