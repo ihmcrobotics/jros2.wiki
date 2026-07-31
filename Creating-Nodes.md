@@ -188,8 +188,8 @@ System.out.println("Open nodes: " + openNodes.size());
 
 ROS2Node works identically across all supported platforms:
 - Linux (x86_64, arm64, armhf)
-- Windows (x86_64)
+- Windows (x86_64, ARM64)
 - macOS (Intel and Apple Silicon)
-- Android (arm64-v8a, x86_64)
+- Android (arm64-v8a, armeabi-v7a, x86_64)
 
 No platform-specific code is needed - the same Java code works everywhere.

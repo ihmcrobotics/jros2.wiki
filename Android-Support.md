@@ -5,7 +5,7 @@ jros2 provides full Android support, allowing you to create ROS 2 nodes, publish
 ## Requirements
 
 - **Android API Level**: Minimum SDK 26 (Android 8.0), Compile SDK 35
-- **Architectures**: arm64-v8a (ARM 64-bit) and x86_64 (emulator)
+- **Architectures**: arm64-v8a (ARM 64-bit), armeabi-v7a (ARM 32-bit), and x86_64 (emulator) (`armeabi-v7a`: jros2 1.5.1+)
 - **Java Version**: Java 17 with core library desugaring
 - **Gradle**: 8.0+ (tested with Gradle 9.4.1)
 - **Android Gradle Plugin**: 8.0+
@@ -57,7 +57,7 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
     // jros2 Android library
-    implementation("us.ihmc:jros2-android:1.5.0") // Replace with latest version
+    implementation("us.ihmc:jros2-android:1.5.1") // Replace with latest version
 }
 ```
 
@@ -187,7 +187,7 @@ Add permission to `AndroidManifest.xml`:
 
 ### Native Library Loading Issues
 If you see "UnsatisfiedLinkError", ensure:
-- Your app supports arm64-v8a or x86_64 architectures
+- Your app supports arm64-v8a, armeabi-v7a, or x86_64 architectures
 - Core library desugaring is enabled
 - The jros2-android dependency is correctly added
 

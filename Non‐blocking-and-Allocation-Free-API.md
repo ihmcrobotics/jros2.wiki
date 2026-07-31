@@ -8,7 +8,7 @@ Standard `ROS2Publisher` blocks the calling thread while serializing and sending
 
 `AsyncROS2Publisher` solves this by:
 - **Non-blocking**: Publishing returns immediately, delegating work to a dedicated thread
-- **Allocation-free**: Pre-allocates message buffers to avoid garbage collection pauses
+- **Allocation-free**: Pre-allocates message buffers to avoid garbage collection pauses; as of jros2 1.5.1+, the background publish thread also waits without allocating (lock-free queue + `LockSupport.park`/`unpark`)
 - **Realtime safe**: No locks or blocking calls in the publish path (after initialization)
 
 **Trade-offs:**
@@ -126,7 +126,7 @@ User Thread (Realtime)          Background Publish Thread
      | [Copy to queue]                    |
      | [Return immediately]               |
      |                                    |
-     |                              [Take from queue]
+     |                              [Poll task / park if idle]
      |                              [Serialize message]
      |                              [Send via Fast-DDS]
      |                                    |

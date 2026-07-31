@@ -31,7 +31,7 @@ Add the repository in `pom.xml`:
   <dependency>
     <groupId>us.ihmc</groupId>
     <artifactId>jros2</artifactId>
-    <version>1.5.0</version>  <!-- or latest from IHMC Maven -->
+    <version>1.5.1</version>  <!-- or latest from IHMC Maven -->
   </dependency>
 </dependencies>
 ```
@@ -53,7 +53,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2:1.5.0")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2:1.5.1")  // or latest from IHMC Maven
 }
 ```
 
@@ -76,7 +76,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2-android:1.5.0")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2-android:1.5.1")  // or latest from IHMC Maven
 }
 ```
 
@@ -86,9 +86,9 @@ jros2 works on:
 - **Linux** (Ubuntu 20.04+, x86_64, arm64, armhf)
   - Tested on x86_64 and ARM64 systems
   - Works on Raspberry Pi (all versions) and NVIDIA Jetson
-- **Windows** (Windows 10+, x86_64)
+- **Windows** (Windows 10+, x86_64 and ARM64) (ARM64: jros2 1.5.1+)
 - **macOS** (macOS 13+, Intel and Apple Silicon)
-- **Android** (Android 8.0+ / API 26+, arm64-v8a and x86_64)
+- **Android** (Android 8.0+ / API 26+, arm64-v8a, armeabi-v7a, and x86_64) (`armeabi-v7a`: jros2 1.5.1+)
 
 ROS 2 compatible and tested distros: `foxy`, `humble`, `jazzy`, `kilted`, `lyrical` (jros2 1.5.0+).
 On Foxy, ros2→jros2 interop is tested; jros2→`ros2 topic echo` is covered on Humble+.
@@ -99,7 +99,7 @@ On Foxy, ros2→jros2 interop is tested; jros2→`ros2 topic echo` is covered on
 - No ROS 2 installation required
 - Native library support for all platforms (Fast-DDS `3.6.2` via hand-written JNI) (jros2 1.5.0+)
 - Thread-safe API
-- Allocation-free publishing with AsyncROS2Node
+- Allocation-free publishing with AsyncROS2Node (including idle publish-thread wait: jros2 1.5.1+)
 - Intraprocess delivery for zero-copy communication
 - Quality of Service (QoS) profile support
 - Topic-level QoS on `ROS2Topic` — define QoS once and have it propagate to publishers/subscriptions (jros2 1.4.0+)
