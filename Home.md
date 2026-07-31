@@ -86,12 +86,11 @@ jros2 works on:
 - **Linux** (Ubuntu 20.04+, x86_64, arm64, armhf)
   - Tested on x86_64 and ARM64 systems
   - Works on Raspberry Pi (all versions) and NVIDIA Jetson
-- **Windows** (Windows 10+, x86_64 and ARM64) (ARM64: jros2 1.5.1+)
+- **Windows** (Windows 10+, x86_64 and ARM64)
 - **macOS** (macOS 13+, Intel and Apple Silicon)
-- **Android** (Android 8.0+ / API 26+, arm64-v8a, armeabi-v7a, and x86_64) (`armeabi-v7a`: jros2 1.5.1+)
+- **Android** (Android 8.0+ / API 26+, arm64-v8a, armeabi-v7a, and x86_64)
 
-ROS 2 compatible and tested distros: `foxy`, `humble`, `jazzy`, `kilted`, `lyrical` (jros2 1.5.0+).
-On Foxy, ros2->jros2 interop is tested; jros2->`ros2 topic echo` is covered on Humble+.
+ROS 2 compatible and tested distros: `foxy`, `humble`, `jazzy`, `kilted`, `lyrical`.
 
 ## Features
 
