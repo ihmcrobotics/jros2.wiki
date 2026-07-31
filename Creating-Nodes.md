@@ -183,13 +183,3 @@ if (node.isClosed()) {
 List<ROS2Node> openNodes = ROS2Node.getActiveNodes();
 System.out.println("Open nodes: " + openNodes.size());
 ```
-
-## Platform Support
-
-ROS2Node works identically across all supported platforms:
-- Linux (x86_64, arm64, armhf)
-- Windows (x86_64, ARM64)
-- macOS (Intel and Apple Silicon)
-- Android (arm64-v8a, armeabi-v7a, x86_64)
-
-No platform-specific code is needed - the same Java code works everywhere.
