@@ -1,197 +1,112 @@
-jros2 provides multiple ways to configure ROS 2 settings such as domain ID, without requiring environment variables or ROS 2 installation.
+jros2 provides multiple ways to configure ROS 2, discovery, shared-memory, SROS2, and native-loader settings without requiring a ROS 2 installation.
 
 ## Configuration Priority
 
-Settings are loaded in this order (first match wins):
+Settings are resolved in this order (first match wins):
 
-1. **System properties** (e.g. `-Dros.domain.id=42`)
-2. **Environment variables** (e.g. `ROS_DOMAIN_ID`)
-3. **`jros2.properties` file**
-4. **Defaults**
+1. **Programmatic options** (`ROS2NodeOptions` or constructor arguments like `new ROS2Node(name, domainId)`)
+2. **Java system properties** (e.g. `-Dros.domain.id=42`)
+3. **Environment variables** (e.g. `ROS_DOMAIN_ID`)
+4. **`jros2.properties` file** (first found in: working directory, classpath, or `~/.ihmc/jros2.properties`, which jros2 creates with defaults if no file exists)
+5. **Defaults**
 
-Passing `domainId` to `new ROS2Node(name, domainId)` always uses that value for that node (independent of the above).
+## All Available Settings
 
-## Domain ID Configuration
+| Setting | System Property | Environment Variable | `jros2.properties` key | Default |
+|---|---|---|---|---|
+| Domain ID (`0` to `232`) | `ros.domain.id` | `ROS_DOMAIN_ID` | `jros2.ros.domain.id` | `0` |
+| Intraprocess delivery | `fastdds.intraprocess.delivery` | `FASTDDS_INTRAPROCESS_DELIVERY` (fallback: `FASTDDS_INRAPROCESS_DELIVERY`) | `jros2.fastdds.intraprocess.delivery` | `false` (`true` when `GITHUB_ACTIONS` is set) |
+| Interface whitelist (comma-separated IPs, interface names, or CIDRs) | `fastdds.interface.whitelist` | `FASTDDS_INTERFACE_WHITELIST` | `jros2.fastdds.interface.whitelist` | (none) |
+| ROS 2 distro of peers | `ros.distro` | `ROS_DISTRO` | `jros2.ros.distro` | (unset) |
+| ROS graph format (`AUTO`, `IRON_PLUS`, `HUMBLE`, `DUAL`, `OFF`) | `jros2.graph.compatibility` | `JROS2_GRAPH_COMPATIBILITY` | `jros2.graph.compatibility` | `AUTO` |
+| Localhost only (deprecated in ROS 2; `1` enables) | `ros.localhost.only` | `ROS_LOCALHOST_ONLY` | `jros2.ros.localhost.only` | (unset) |
+| Discovery range (`OFF`, `LOCALHOST`, `SUBNET`, `SYSTEM_DEFAULT`) | `ros.automatic.discovery.range` | `ROS_AUTOMATIC_DISCOVERY_RANGE` | `jros2.ros.automatic.discovery.range` | `SUBNET` |
+| Static peers (`;` separated hostnames or IPv4 addresses) | `ros.static.peers` | `ROS_STATIC_PEERS` | `jros2.ros.static.peers` | (none) |
+| Shared-memory segment size (bytes or suffix like `16M`; `0` = Fast-DDS default) | `jros2.shm.segment.size` | `JROS2_SHM_SEGMENT_SIZE` | `jros2.shm.segment.size` | `4M` |
+| SROS2 enable (`true` to enable) | `ros.security.enable` | `ROS_SECURITY_ENABLE` | `jros2.ros.security.enable` | `false` |
+| SROS2 strategy (`Enforce` or `Permissive`) | `ros.security.strategy` | `ROS_SECURITY_STRATEGY` | `jros2.ros.security.strategy` | `Permissive` |
+| SROS2 keystore path | `ros.security.keystore` | `ROS_SECURITY_KEYSTORE` | `jros2.ros.security.keystore` | (none) |
+| SROS2 enclave override | `ros.security.enclave.override` | `ROS_SECURITY_ENCLAVE_OVERRIDE` | `jros2.ros.security.enclave.override` | (none) |
+| SROS2 security log file / publish / verbosity | `ros.security.log.file`, `ros.security.log.publish`, `ros.security.log.verbosity` | `ROS_SECURITY_LOG_FILE`, `ROS_SECURITY_LOG_PUBLISH`, `ROS_SECURITY_LOG_VERBOSITY` | `jros2.ros.security.log.*` | (unset) |
+| SROS2 legacy algorithm names (`AUTO`, `true`, `false`) | `jros2.security.legacy.algorithms` | `JROS2_SECURITY_LEGACY_ALGORITHMS` | `jros2.security.legacy.algorithms` | `AUTO` |
+| Node configuration printout on creation | `jros2.node.printout` | - | - | `true` |
 
-### Method 1: Constructor Parameter (Highest Priority)
+## Native Library Loader Options
+
+| Option | System Property | Environment Variable |
+|---|---|---|
+| Load native libraries directly from a directory (without copying) | `jros2.native.path` | `JROS2_NATIVE_PATH` |
+| Base directory for extracted native libraries | `jros2.native.extract.dir` | `JROS2_NATIVE_EXTRACT_DIR` |
+| Override detected platform directory (e.g. `linux-musl-arm64`) | `jros2.native.platform` | - |
+| Force ABI v1 copying paths even with ABI v2 natives | `jros2.native.forceAbiV1` | - |
+
+By default, jros2 extracts the current platform's native libraries once to `<java.io.tmpdir>/jros2-natives-<user>/<platform>-<hash>/` and reuses that cache across runs (falling back to `~/.cache/jros2` if the temp directory is mounted `noexec`).
+
+## ROS 2 Discovery Settings
+
+jros2 follows `rcl`'s discovery rules:
+- `ROS_LOCALHOST_ONLY=1` forces `LOCALHOST` and ignores `ROS_STATIC_PEERS`.
+- An unrecognized `ROS_AUTOMATIC_DISCOVERY_RANGE` falls back to `LOCALHOST` with a warning.
+- `ROS_STATIC_PEERS` entries are `;`-separated IPv4 addresses or hostnames (hostnames are resolved when creating the node; unresolvable names throw `IllegalArgumentException`). Static peers are ignored with `OFF` and `SYSTEM_DEFAULT`.
+- `ROS2NodeOptions.discoveryRange(...)` and `ROS2NodeOptions.staticPeers(...)` override the global settings per node/context.
+
+## ROS 2 Graph Compatibility
+
+Humble and older use 24-byte GIDs in `ros_discovery_info`; Iron and newer use 16-byte GIDs:
+- `AUTO` (default) chooses `HUMBLE` when `ROS_DISTRO` is `foxy`, `galactic`, or `humble`; `IRON_PLUS` when `iron`, `jazzy`, `kilted`, `lyrical`, or `rolling`; and `DUAL` (both formats) when unset.
+- **Important for Foxy and Galactic:** always set `ROS_DISTRO=foxy` or `ROS_DISTRO=galactic` (or `JROS2_GRAPH_COMPATIBILITY=HUMBLE`), because 16-byte GIDs cause Foxy/Galactic Fast-DDS processes to abort.
+
+## Domain ID Examples
 
 ```java
-ROS2Node node = new ROS2Node("my_node", 42); // Domain ID 42
-```
+// 1. Node option or constructor (highest priority)
+ROS2Node node = new ROS2Node("my_node", 42);
 
-### Method 2: System Property
-
-```bash
-java -Dros.domain.id=42 -jar myapp.jar
-```
-
-Or in code before creating nodes:
-
-```java
+// 2. System property
 System.setProperty("ros.domain.id", "42");
-ROS2Node node = new ROS2Node("my_node");
 ```
-
-### Method 3: Properties File
-
-Create `jros2.properties` in the working directory, classpath (`src/main/resources/`), or `~/.ihmc/jros2.properties`:
-
-```properties
-jros2.ros.domain.id=42
-```
-
-### Method 4: Environment Variable
 
 ```bash
+# 3. Environment variable
 export ROS_DOMAIN_ID=42
 java -jar myapp.jar
 ```
 
-## Advanced Settings
-
-### Intraprocess Delivery
-
-Enable zero-copy message passing between publishers and subscriptions in the same process:
-
-```java
-System.setProperty("fastdds.intraprocess.delivery", "true");
-```
-
-Or in `jros2.properties`:
 ```properties
-jros2.fastdds.intraprocess.delivery=true
-```
-
-See [Intraprocess Delivery](Intraprocess-Delivery.md) for caveats (blocking publish when enabled).
-
-### Interface Whitelist
-
-Restrict ROS 2 communication to specific network interfaces or IP addresses. This is useful for:
-- Multi-network environments
-- Security (limiting communication to specific networks)
-- Testing with isolated networks
-
-```java
-// Single interface
-System.setProperty("fastdds.interface.whitelist", "192.168.1.100");
-
-// Multiple interfaces (comma-separated)
-System.setProperty("fastdds.interface.whitelist", "192.168.1.100, eth0, 10.0.0.1");
-
-// CIDR notation for subnet ranges
-System.setProperty("fastdds.interface.whitelist", "192.168.1.0/24");
-```
-
-Or in `jros2.properties`:
-```properties
+# 4. jros2.properties (working dir, classpath, or ~/.ihmc/jros2.properties)
+jros2.ros.domain.id=42
+jros2.fastdds.intraprocess.delivery=false
 jros2.fastdds.interface.whitelist=192.168.1.100, eth0
 ```
 
-**Supported formats:**
-- IP addresses: `192.168.1.100`
-- Interface names: `eth0`, `wlan0`, `lo`
-- CIDR notation: `192.168.1.0/24` (automatically expanded to matching local interfaces)
-
-The loopback interface (127.0.0.1) is automatically added to enable local discovery.
-
-### Node Printout
-
-Disable node configuration printout on creation (useful for cleaner logs):
-
-```java
-System.setProperty("jros2.node.printout", "false");
-```
-
-## Programmatic Configuration
-
-The default source order is built in - you normally only need `jros2.load()` (called automatically) and `jros2.get()`:
-
-```java
-jros2 config = jros2.get();
-System.out.println("Domain ID: " + config.rosDomainId());
-System.out.println("Intraprocess: " + config.intraprocessDelivery());
-```
-
-## All Available Settings
-
-| Setting | System Property | Environment Variable | jros2.properties key | Default |
-|---------|-----------------|---------------------|----------------------|---------|
-| Domain ID | `ros.domain.id` | `ROS_DOMAIN_ID` | `jros2.ros.domain.id` | 0 |
-| Intraprocess Delivery | `fastdds.intraprocess.delivery` | `FASTDDS_INRAPROCESS_DELIVERY` | `jros2.fastdds.intraprocess.delivery` | false |
-| Interface Whitelist | `fastdds.interface.whitelist` | `FASTDDS_INTERFACE_WHITELIST` | `jros2.fastdds.interface.whitelist` | (none) |
-| Node Printout | `jros2.node.printout` | - | - | true |
-
 ## Android Configuration
 
-On Android, settings work the same way, but environment variables are not available. Use system properties or properties file:
+On Android, environment variables are not used; configure settings via `System.setProperty(...)` before creating nodes (or via `ROS2NodeOptions`):
 
 ```java
-public class MainActivity extends AppCompatActivity {
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        
-        // Configure before creating nodes
-        System.setProperty("ros.domain.id", "42");
-        System.setProperty("fastdds.intraprocess.delivery", "true");
-        
-        ROS2Node node = new ROS2Node("android_node");
-        // ...
-    }
-}
+System.setProperty("ros.domain.id", "42");
+ROS2Node node = new ROS2Node("android_node");
 ```
 
-## Checking Current Settings
+## Reading Current Settings in Code
 
 ```java
 jros2 config = jros2.get();
-
 System.out.println("Domain ID: " + config.rosDomainId());
 System.out.println("Intraprocess: " + config.intraprocessDelivery());
 
-// Get settings sources
-jros2Settings[] sources = config.getSettingsSources();
-for (jros2Settings source : sources) {
-    if (source.hasROSDomainId()) {
+for (jros2Settings source : config.getSettingsSources())
+{
+    if (source.hasROSDomainId())
+    {
         System.out.println("Domain ID from: " + source.getSourceName());
     }
 }
 ```
 
-## Example: jros2.properties File
+## See Also
 
-Create `jros2.properties` in your project root or classpath:
-
-```properties
-# ROS 2 Domain ID
-jros2.ros.domain.id=100
-
-# Enable intraprocess delivery for better performance
-jros2.fastdds.intraprocess.delivery=true
-```
-
-## Troubleshooting
-
-### Domain ID Not Being Applied
-
-Check the priority order. Constructor parameters override all other settings:
-
-```java
-// This will use domain ID 42, not the properties file setting
-ROS2Node node = new ROS2Node("my_node", 42);
-```
-
-### Properties File Not Found
-
-Ensure `jros2.properties` is in:
-- Current working directory, or
-- Classpath (e.g., `src/main/resources/`)
-
-### Environment Variables on Windows
-
-On Windows, set environment variables via System Properties or command line:
-
-```cmd
-set ROS_DOMAIN_ID=42
-java -jar myapp.jar
-```
+- [Intraprocess Delivery](Intraprocess-Delivery)
+- [Network Interface Whitelisting](Network-Interface-Whitelisting)
+- [Large Messages and Shared Memory](Large-Messages-and-Shared-Memory)
+- [SROS2 Security](SROS2-Security)

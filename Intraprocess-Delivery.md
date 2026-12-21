@@ -1,24 +1,25 @@
 From the [Fast-DDS documentation (3.6.2)](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/transport/intraprocess.html):
->eProsima Fast DDS allows to speed up communications between entities within the same process by avoiding any of the overhead involved in the transport layer. Instead, the [Publisher](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/dds_layer/publisher/publisher/publisher.html) directly calls the reception functions of the [Subscriber](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/dds_layer/subscriber/subscriber/subscriber.html). This not only avoids the copy or send operations of the transport, but also ensures the message is received by the Subscriber, avoiding the acknowledgement mechanism.
+> eProsima Fast DDS allows to speed up communications between entities within the same process by avoiding any of the overhead involved in the transport layer. Instead, the [Publisher](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/dds_layer/publisher/publisher/publisher.html) directly calls the reception functions of the [Subscriber](https://fast-dds.docs.eprosima.com/en/v3.6.2/fastdds/dds_layer/subscriber/subscriber/subscriber.html). This not only avoids the copy or send operations of the transport, but also ensures the message is received by the Subscriber, avoiding the acknowledgement mechanism.
 
-### Benefits
-- Low latency
-- Low overhead
-- Large data (think color or depth images) is immediately handed to the subscriptions without extra memory copies
-- Allows for GitHub CI to work reliably on all platforms (Linux, Windows, macOS)
+## How jros2 Uses Intraprocess Delivery
 
-### Caveats
-- **The publish() method will block for as long as the subscription takes to process the data!**
-  - Very bad for high frequency loops (e.g. robot control, UI rendering, etc.)
-- Cannot selectively enable / disable Intraprocess Delivery per-node*
+When enabled, jros2 configures Fast-DDS in `USER_DATA_ONLY` mode:
+- **User data** between endpoints in the same process skips the transports: `publish()` hands the message directly to matching in-process subscriptions, and inline callbacks run on the publishing thread (or the publish thread of an `AsyncROS2Node`).
+- **Discovery** still goes over the transports, just like between separate processes. Creating an endpoint does not guarantee an immediate match when it returns, so call `waitForSubscription()` or `waitForPublisher()` before sending messages that must arrive. Using `USER_DATA_ONLY` instead of `FULL` avoids discovery deadlocks when callbacks create endpoints.
 
-**Intraprocess Delivery is disabled by default.** We expect users to often use publishers in high frequency loops. Intraprocess Delivery is disabled by default to give the most reasonable default behavior when it comes to the publish() method. That is, for it never to block unexpectedly.
+## Benefits
+- Lowest latency between nodes in the same process
+- Zero transport overhead (large messages such as images are handed directly to subscriptions without extra copies)
 
-### Enable / Disable
-- Java system property: Set `fastdds.intraprocess.delivery` to `true`
-- Environment variable: Set `FASTDDS_INRAPROCESS_DELIVERY` to `true`
-- [jros2 Settings](jros2-Settings.md) for configuration details
+## Caveats
+- **`publish()` blocks while inline subscription callbacks run** (unless the subscription's node uses a `callbackExecutor` or the publisher is an `AsyncROS2Publisher`).
+- **Process-wide setting**: intraprocess delivery is read once when jros2 loads and applies to every participant in the JVM; it cannot be toggled per node.
 
-The settings take effect in that order, with Java system property being highest priority.
+**Intraprocess delivery is disabled by default** (except when the `GITHUB_ACTIONS` environment variable is set) so `publish()` does not block unexpectedly in control loops.
 
-*Intraprocess Delivery can only be enabled per runtime instance of Fast-DDS / jros2, NOT per-node. That is, if enabled, all new ROS2Node instances will use Intraprocess Delivery.
+## Enable / Disable
+
+Settings are read in priority order (see [jros2 Settings](jros2-Settings)):
+1. Java system property: `-Dfastdds.intraprocess.delivery=true`
+2. Environment variable: `FASTDDS_INTRAPROCESS_DELIVERY=true` (the legacy misspelled `FASTDDS_INRAPROCESS_DELIVERY` is still checked as a fallback if the correct name is unset)
+3. `jros2.properties`: `jros2.fastdds.intraprocess.delivery=true`

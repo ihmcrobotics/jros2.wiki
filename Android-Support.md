@@ -1,18 +1,20 @@
 # Android Support
 
-jros2 provides full Android support, allowing you to create ROS 2 nodes, publishers, and subscriptions directly in Android applications.
+jros2 provides Android support via the `us.ihmc:jros2-android` AAR, allowing you to create ROS 2 nodes, publishers, and subscriptions directly in Android apps.
 
 ## Requirements
 
 - **Android API Level**: Minimum SDK 26 (Android 8.0), Compile SDK 35
-- **Architectures**: arm64-v8a (ARM 64-bit), armeabi-v7a (ARM 32-bit), and x86_64 (emulator) (`armeabi-v7a`: jros2 1.5.1+)
+- **Architectures**: `arm64-v8a`, `armeabi-v7a`, and `x86_64` (64-bit libraries are aligned for 16 KB memory pages)
 - **Java Version**: Java 17 with core library desugaring
 - **Gradle**: 8.0+ (tested with Gradle 9.4.1)
 - **Android Gradle Plugin**: 8.0+
 
+The AAR already declares the `INTERNET`, `ACCESS_NETWORK_STATE`, and `CHANGE_WIFI_MULTICAST_STATE` permissions in its manifest and ships R8/ProGuard consumer rules, so minified release builds need no extra ProGuard rules for jros2.
+
 ## Gradle Setup
 
-First, add the IHMC repository in your project's `settings.gradle.kts`:
+Add the IHMC repository in `settings.gradle.kts`:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -27,7 +29,7 @@ dependencyResolutionManagement {
 }
 ```
 
-Then, add jros2-android to your app's `build.gradle.kts`:
+Add `jros2-android` in your app's `build.gradle.kts`:
 
 ```kotlin
 android {
@@ -53,17 +55,27 @@ android {
 }
 
 dependencies {
-    // Core library desugaring for Java 17 features
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-
-    // jros2 Android library
     implementation("us.ihmc:jros2-android:1.5.1") // Replace with latest version
 }
 ```
 
-## Example: Publisher in Android Activity
+## Wi-Fi Multicast Lock
 
-Here's a complete example showing how to create a ROS 2 publisher in an Android Activity:
+Android Wi-Fi drivers frequently drop multicast packets used by DDS discovery unless the app holds a multicast lock. Use `ROS2Android.acquireMulticastLock(context)` while your nodes need to discover or be discovered over Wi-Fi:
+
+```java
+import us.ihmc.jros2.ROS2Node;
+import us.ihmc.jros2.android.ROS2Android;
+
+try (ROS2Android.MulticastLockHandle multicast = ROS2Android.acquireMulticastLock(context);
+     ROS2Node node = new ROS2Node("phone_node"))
+{
+    // Create publishers and subscriptions
+}
+```
+
+## Example: Publisher and Subscription in an Activity
 
 ```java
 package com.example.myapp;
@@ -73,9 +85,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import us.ihmc.jros2.ROS2Node;
 import us.ihmc.jros2.ROS2Publisher;
+import us.ihmc.jros2.ROS2QoSProfile;
 import us.ihmc.jros2.ROS2Topic;
+import us.ihmc.jros2.android.ROS2Android;
 
 public class MainActivity extends AppCompatActivity {
+    private ROS2Android.MulticastLockHandle multicastLock;
     private ROS2Node ros2Node;
     private Thread publishThread;
 
@@ -84,26 +99,25 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Create ROS 2 node
+        multicastLock = ROS2Android.acquireMulticastLock(this);
         ros2Node = new ROS2Node("android_node");
 
-        // Create topic and publisher
-        ROS2Topic<example_interfaces.String_> topic =
-            new ROS2Topic<>("/android_topic", example_interfaces.String_.class);
-        ROS2Publisher<example_interfaces.String_> publisher =
-            ros2Node.createPublisher(topic);
+        ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/chatter", std_msgs.String_.class);
+        ROS2Publisher<std_msgs.String_> publisher = ros2Node.createPublisher(topic);
 
-        // Create message
-        example_interfaces.String_ msg = new example_interfaces.String_();
+        // Subscriptions are RELIABLE by default; use SENSOR_DATA or BEST_EFFORT for best-effort publishers
+        ros2Node.createSubscription(topic, reader -> {
+            std_msgs.String_ msg = reader.read();
+            runOnUiThread(() -> textView.setText(msg.getData()));
+        }, ROS2QoSProfile.DEFAULT);
 
-        // Start publishing thread
+        std_msgs.String_ outgoing = new std_msgs.String_();
         publishThread = new Thread(() -> {
             while (!ros2Node.isClosed()) {
-                msg.setData("Hello from Android " + System.currentTimeMillis());
-                publisher.publish(msg);
-
+                outgoing.setData("Hello from Android " + System.currentTimeMillis());
+                publisher.publish(outgoing);
                 try {
-                    Thread.sleep(100); // Publish at 10 Hz
+                    Thread.sleep(100);
                 } catch (InterruptedException e) {
                     break;
                 }
@@ -114,90 +128,38 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        // Clean up ROS 2 resources
         if (ros2Node != null) {
             ros2Node.close();
         }
-
-        // Wait for publish thread to finish
+        if (multicastLock != null) {
+            multicastLock.close();
+        }
         if (publishThread != null) {
             try {
                 publishThread.join(1000);
             } catch (InterruptedException e) {
-                // Ignore
+                Thread.currentThread().interrupt();
             }
         }
-
         super.onDestroy();
     }
 }
 ```
 
-## Example: Subscription in Android
+## Android-Specific Notes
 
-Create a subscription to receive messages:
-
-```java
-ROS2Node node = new ROS2Node("android_subscriber");
-ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/chatter", std_msgs.String_.class);
-
-node.createSubscription(topic, reader -> {
-    std_msgs.String_ msg = reader.read();
-
-    // Update UI on main thread
-    runOnUiThread(() -> {
-        textView.setText(msg.getData());
-    });
-});
-```
-
-## Android-Specific Considerations
-
-### Threading
-- ROS 2 callbacks run on background threads
-- Use `runOnUiThread()` or handlers to update UI from callbacks
-- Always create nodes and publishers/subscriptions off the main thread or in background threads for large operations
-
-### Lifecycle Management
-- Create ROS 2 nodes in `onCreate()` or `onStart()`
-- Close nodes in `onDestroy()` or `onStop()` to free resources
-- Use try-with-resources when possible
-
-### Network Permissions
-Add to your `AndroidManifest.xml`:
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-```
-
-Add permission to `AndroidManifest.xml`:
-```xml
-<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-```
-
-## Performance Tips
-
-1. **Use AsyncROS2Node** for high-frequency publishing (>100 Hz)
-2. **Reuse message objects** instead of creating new ones each time
-3. **Enable intraprocess delivery** when communicating between nodes in the same process
-4. **Adjust QoS profiles** based on your reliability and latency requirements
+- **Transport**: Without custom transports or an interface whitelist, jros2 uses UDPv4 only on Android (no shared-memory transport).
+- **Threading**: Subscription callbacks run on background threads -- use `runOnUiThread(...)` for UI updates. If you configure `ROS_STATIC_PEERS` with hostnames, create the node off the main thread (DNS resolution runs on node creation) or use IPv4 addresses.
+- **SROS2 / DDS-Security**: The bundled Android native libraries include DDS-Security. Copy your keystore into app storage and set the properties before creating nodes:
+  ```java
+  System.setProperty("ros.security.enable", "true");
+  System.setProperty("ros.security.strategy", "Enforce");
+  System.setProperty("ros.security.keystore", keystoreDir.getAbsolutePath());
+  ```
+  See [SROS2 Security](SROS2-Security) for details.
+- **Performance**: Use `AsyncROS2Node` for high-rate publishing, reuse message objects with `reader.read(reusableMsg)`, and share one participant across nodes with `ROS2Context`.
 
 ## Troubleshooting
 
-### Native Library Loading Issues
-If you see "UnsatisfiedLinkError", ensure:
-- Your app supports arm64-v8a, armeabi-v7a, or x86_64 architectures
-- Core library desugaring is enabled
-- The jros2-android dependency is correctly added
-
-### Discovery Issues
-- Ensure WiFi multicast is enabled
-- Check that both Android device and ROS 2 nodes are on the same network
-- Verify domain ID matches (default is 0)
-- Check firewall settings
-
-### Gradle Build Issues
-- Make sure Android Gradle Plugin is 8.0+
-- Use Gradle 8.0+ (jros2 tested with Gradle 9.4.1)
-- Ensure Java 17 is configured
+- **UnsatisfiedLinkError**: ensure your ABI filter includes `arm64-v8a`, `armeabi-v7a`, or `x86_64`, and core library desugaring is enabled.
+- **Discovery issues**: hold `ROS2Android.acquireMulticastLock(context)`, verify both devices are on the same network and domain ID, and check router multicast/AP isolation settings (or configure `ROS_STATIC_PEERS`).

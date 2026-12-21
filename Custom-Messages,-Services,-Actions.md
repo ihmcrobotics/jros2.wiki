@@ -1,38 +1,36 @@
-Using [custom interfaces](https://docs.ros.org/en/humble/Concepts/Basic/About-Interfaces.html) is an essential part of ROS 2 that allows developers to define what data to share between nodes. Using custom interfaces is possible with jros2 and easy to do.
+Using [custom interfaces](https://docs.ros.org/en/humble/Concepts/Basic/About-Interfaces.html) allows you to define your own ROS 2 message types for use with jros2.
 
 jros2 supports generating Java classes from **`.msg`** files using the jros2 Gradle plugin. Services (`.srv`) and actions (`.action`) are not generated yet.
 
 ## Two Approaches
 
-There are two ways to use custom messages in jros2:
-
-1. **Auto-generate Java classes** from .msg files using the jros2 Gradle plugin
-2. **Hand-write custom ROS2Message implementations** for your own Java classes
+1. **Auto-generate Java classes** from `.msg` files using the jros2 Gradle plugin (recommended)
+2. **Hand-write custom `ROS2Message` implementations** for your own Java classes
 
 ## Approach 1: Auto-Generated Messages (Recommended)
 
 ### Setup
 
-Generating Java classes requires the jros2 Gradle Plugin to be applied to your project:
+Apply the jros2 Gradle plugin in your project:
 
 **settings.gradle.kts**
 ```kotlin
 pluginManagement {
-   repositories {
-      gradlePluginPortal()
-      maven {
-         url = uri("https://robotlabfiles.ihmc.us/repository/")
-      }
-   }
+    repositories {
+        gradlePluginPortal()
+        maven {
+            url = uri("https://robotlabfiles.ihmc.us/repository/")
+        }
+    }
 }
 
 dependencyResolutionManagement {
-   repositories {
-      mavenCentral()
-      maven {
-         url = uri("https://robotlabfiles.ihmc.us/repository/")
-      }
-   }
+    repositories {
+        mavenCentral()
+        maven {
+            url = uri("https://robotlabfiles.ihmc.us/repository/")
+        }
+    }
 }
 ```
 
@@ -44,11 +42,11 @@ plugins {
 }
 ```
 
-Find the latest version here: https://robotlabfiles.ihmc.us/repository/us/ihmc/jros2/generator/us.ihmc.jros2.generator.gradle.plugin
+Latest plugin versions: https://robotlabfiles.ihmc.us/repository/us/ihmc/jros2/generator/us.ihmc.jros2.generator.gradle.plugin
 
 ### Create Your Message Definition
 
-Create your ROS 2 message file. For example, `my_interfaces/msg/MyPoint3D.msg`:
+Create a `.msg` file, for example `my_interfaces/msg/MyPoint3D.msg`:
 
 ```
 float64 x
@@ -56,7 +54,7 @@ float64 y
 float64 z
 ```
 
-Make sure you have a `package.xml` in your interface package directory:
+Include a `package.xml` in the package directory:
 
 ```xml
 <?xml version="1.0"?>
@@ -74,9 +72,7 @@ Make sure you have a `package.xml` in your interface package directory:
 </package>
 ```
 
-### Configure Gradle Task
-
-Create a Gradle task to generate Java classes:
+### Configure the Gradle Task
 
 **build.gradle.kts**
 ```kotlin
@@ -88,11 +84,14 @@ tasks.register<jros2GenTask>("generateMyMessages") {
         projectDir.resolve("my_interfaces").absolutePath
     )
 
+    // Optional: external ROS 2 package directories referenced by your messages,
+    // used to compute RIHS01 type hashes (bundled ROS 2 interfaces are resolved automatically)
+    // dependencyPaths = listOf("/opt/ros/jazzy/share")
+
     // Generated files will go in src/main/java
     outputDir = sourceSets["main"].java.srcDirs.find { it.name == "java" }!!.absolutePath
 }
 
-// Make compileJava depend on generation
 tasks.named("compileJava") {
     dependsOn("generateMyMessages")
 }
@@ -100,17 +99,18 @@ tasks.named("compileJava") {
 
 ### Generate Classes
 
-Run the Gradle task:
-
 ```bash
 ./gradlew generateMyMessages
 ```
 
-This generates Java classes in the format: `my_interfaces.MyPoint3D`
+This generates `my_interfaces.MyPoint3D` with:
+- RIHS01 type hash (`typeHash`, advertised to ROS 2 Iron+ tools like `ros2 topic info -v`)
+- Copy constructors and deep-copy `set(...)` (including nested `IDLObjectSequence` elements)
+- Allocation-free `StringBuilder` getters and `CharSequence` setters for string fields
+- `ROS2Message.WithHeader` implementation when the message has a `std_msgs/Header header` field (for reflection-free age statistics)
+- Automatic removal of orphaned generated files (set `cleanOutputDir = true` to wipe `outputDir` before generation when it holds generated files exclusively)
 
-**Note:** In versions before 1.2.0, classes were generated as `my_interfaces.msg.dds.MyPoint3D`
-
-**jros2 1.4.0+:** Generated messages include copy constructors. After regeneration, orphaned generated files are removed automatically. To wipe the output directory before generation (only when `outputDir` contains generated files exclusively), set `cleanOutputDir = true` on the `jros2GenTask`.
+The `.msg` parser follows `rosidl_adapter` rules and fails generation on invalid syntax, out-of-range defaults, or unsupported constructs (such as constant arrays, bounded string constants, or deprecated `time`/`duration` fields).
 
 ### Use Generated Messages
 
@@ -120,63 +120,23 @@ import us.ihmc.jros2.*;
 
 public class Example {
     public static void main(String[] args) {
-        ROS2Node node = new ROS2Node("example_node");
-        ROS2Topic<MyPoint3D> topic = new ROS2Topic<>("/my_point", MyPoint3D.class);
-        
-        // Create publisher
-        ROS2Publisher<MyPoint3D> publisher = node.createPublisher(topic);
-        
-        // Publish message
-        MyPoint3D point = new MyPoint3D();
-        point.setX(1.0);
-        point.setY(2.0);
-        point.setZ(3.0);
-        publisher.publish(point);
-        
-        node.close();
+        try (ROS2Node node = new ROS2Node("example_node")) {
+            ROS2Topic<MyPoint3D> topic = new ROS2Topic<>("/my_point", MyPoint3D.class);
+            ROS2Publisher<MyPoint3D> publisher = node.createPublisher(topic);
+
+            MyPoint3D point = new MyPoint3D();
+            point.setX(1.0);
+            point.setY(2.0);
+            point.setZ(3.0);
+            publisher.publish(point);
+        }
     }
 }
 ```
 
 ## Approach 2: Hand-Written Message Adapters
 
-For advanced users who want to use their own Java classes with ROS 2, you can hand-write a `ROS2Message` implementation.
-
-### Step 1: Create Your Domain Class
-
-```java
-package us.ihmc;
-
-public class MyPoint3D {
-    private double x;
-    private double y;
-    private double z;
-
-    public MyPoint3D() {
-        x = Double.NEGATIVE_INFINITY;
-        y = Double.NEGATIVE_INFINITY;
-        z = Double.NEGATIVE_INFINITY;
-    }
-
-    public double getX() { return x; }
-    public void setX(double x) { this.x = x; }
-    
-    public double getY() { return y; }
-    public void setY(double y) { this.y = y; }
-    
-    public double getZ() { return z; }
-    public void setZ(double z) { this.z = z; }
-    
-    public MyPoint3D set(MyPoint3D other) {
-        this.x = other.x;
-        this.y = other.y;
-        this.z = other.z;
-        return this;
-    }
-}
-```
-
-### Step 2: Create ROS2Message Adapter
+You can also implement `ROS2Message<T>` directly for custom Java classes:
 
 ```java
 package us.ihmc;
@@ -185,187 +145,78 @@ import us.ihmc.fastddsjava.cdr.CDRBuffer;
 import us.ihmc.jros2.ROS2Message;
 
 public class MyPoint3DMessage implements ROS2Message<MyPoint3DMessage> {
-    
-    // REQUIRED: Static name field matching the ROS 2 type name
+
+    // REQUIRED: Static name field matching the ROS 2 DDS type name
     public static final String name = "my_interfaces::msg::dds_::MyPoint3D_";
-    
-    private final MyPoint3D src;
 
-    // REQUIRED: No-argument constructor
-    public MyPoint3DMessage() {
-        src = new MyPoint3D();
-    }
+    // OPTIONAL: RIHS01 type hash (shown by ros2 topic info -v on Iron+)
+    // public static final String typeHash = "RIHS01_...";
 
-    public MyPoint3DMessage(MyPoint3D src) {
-        this.src = src;
-    }
+    private double x;
+    private double y;
+    private double z;
+
+    // REQUIRED: Public no-argument constructor
+    public MyPoint3DMessage() {}
 
     @Override
     public int calculateSizeBytes(int currentAlignment) {
         int initialAlignment = currentAlignment;
-        
-        currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x (float64)
-        currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y (float64)
-        currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // z (float64)
-        
+        currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // x
+        currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // y
+        currentAlignment += 8 + CDRBuffer.alignment(currentAlignment, 8); // z
         return currentAlignment - initialAlignment;
     }
 
     @Override
     public void serialize(CDRBuffer buffer) {
-        buffer.writeDouble(src.getX());
-        buffer.writeDouble(src.getY());
-        buffer.writeDouble(src.getZ());
+        buffer.writeDouble(x);
+        buffer.writeDouble(y);
+        buffer.writeDouble(z);
     }
 
     @Override
     public void deserialize(CDRBuffer buffer) {
-        src.setX(buffer.readDouble());
-        src.setY(buffer.readDouble());
-        src.setZ(buffer.readDouble());
+        x = buffer.readDouble();
+        y = buffer.readDouble();
+        z = buffer.readDouble();
     }
 
     @Override
     public void set(MyPoint3DMessage from) {
-        src.set(from.src);
-    }
-
-    public MyPoint3D getSrc() {
-        return src;
+        this.x = from.x;
+        this.y = from.y;
+        this.z = from.z;
     }
 }
 ```
 
-### Step 3: Use Your Adapter
-
-```java
-import us.ihmc.jros2.*;
-
-public class CustomMessageExample {
-    public static void main(String[] args) {
-        ROS2Node node = new ROS2Node("custom_node");
-        ROS2Topic<MyPoint3DMessage> topic = 
-            new ROS2Topic<>("/my_point", MyPoint3DMessage.class);
-        
-        // Publisher
-        ROS2Publisher<MyPoint3DMessage> publisher = node.createPublisher(topic);
-        
-        MyPoint3D point = new MyPoint3D();
-        point.setX(1.0);
-        point.setY(2.0);
-        point.setZ(3.0);
-        
-        publisher.publish(new MyPoint3DMessage(point));
-        
-        // Subscriber
-        node.createSubscription(topic, reader -> {
-            MyPoint3DMessage msg = reader.read();
-            MyPoint3D receivedPoint = msg.getSrc();
-            System.out.println("Received: " + 
-                receivedPoint.getX() + ", " + 
-                receivedPoint.getY() + ", " + 
-                receivedPoint.getZ());
-        });
-        
-        node.close();
-    }
-}
-```
-
-## Complex Messages with Arrays
-
-Example message with arrays:
-
-**MyPoint3DList.msg**
-```
-sensor_msgs/Image s
-my_interfaces/MyPoint3D[] point_list
-```
-
-After generation, use it like:
-
-```java
-import my_interfaces.MyPoint3DList;
-import my_interfaces.MyPoint3D;
-
-MyPoint3DList pointList = new MyPoint3DList();
-
-// Add points to the list
-for (int i = 0; i < 10; i++) {
-    MyPoint3D point = new MyPoint3D();
-    point.setX(i * 1.0);
-    point.setY(i * 2.0);
-    point.setZ(i * 3.0);
-    pointList.getPointList().add(point);
-}
-
-publisher.publish(pointList);
-```
+Messages without fields (like `std_msgs/Empty`) should call `buffer.writeStructureDummyMember()` / `buffer.readStructureDummyMember()` so `rclcpp` and `rclpy` accept them.
 
 ## CDR Serialization Reference
 
-When hand-writing messages, use these CDRBuffer methods:
+Common `CDRBuffer` methods for hand-written messages:
 
-### Writing (Serialization)
-- `buffer.writeByte(byte)` - int8, uint8
-- `buffer.writeShort(short)` - int16, uint16
-- `buffer.writeInt(int)` - int32, uint32
-- `buffer.writeLong(long)` - int64, uint64
-- `buffer.writeFloat(float)` - float32
-- `buffer.writeDouble(double)` - float64
-- `buffer.writeBoolean(boolean)` - bool
-- `buffer.writeString(StringBuilder)` - string
-
-### Reading (Deserialization)
-- `buffer.readByte()` - int8, uint8
-- `buffer.readShort()` - int16, uint16
-- `buffer.readInt()` - int32, uint32
-- `buffer.readLong()` - int64, uint64
-- `buffer.readFloat()` - float32
-- `buffer.readDouble()` - float64
-- `buffer.readBoolean()` - bool
-- `buffer.readString(StringBuilder)` - string
-
-### Arrays
-For arrays, write/read the size first, then the elements:
-
-```java
-// Serialize array
-buffer.writeInt(array.length);
-for (double value : array) {
-    buffer.writeDouble(value);
-}
-
-// Deserialize array
-int size = buffer.readInt();
-double[] array = new double[size];
-for (int i = 0; i < size; i++) {
-    array[i] = buffer.readDouble();
-}
-```
+- **Primitives**: `writeByte`/`readByte`, `writeShort`/`readShort`, `writeInt`/`readInt`, `writeLong`/`readLong`, `writeFloat`/`readFloat`, `writeDouble`/`readDouble`, `writeBoolean`/`readBoolean`, `writeChar`/`readChar`
+- **Strings**: `writeString(StringBuilder)` / `readString(StringBuilder)` (UTF-8), `writeWString(StringBuilder)` / `readWString(StringBuilder)` (UTF-16 code units as uint32, matching `rmw_fastrtps`)
+- **Bulk primitive arrays**: `writeByteArray`/`readByteArray`, `writeShortArray`/`readShortArray`, `writeIntArray`/`readIntArray`, `writeLongArray`/`readLongArray`, `writeFloatArray`/`readFloatArray`, `writeDoubleArray`/`readDoubleArray`
+- **Sequences**: `writeSequenceLength(int)` / `readSequenceLength(minElementSizeBytes, maxSize)` (validates remaining bytes before allocation and throws `CDRDeserializationException` on malformed input)
+- **Empty structures**: `writeStructureDummyMember()` / `readStructureDummyMember()`
 
 ## Type Mapping
 
-Use the `typeToClass` parameter to map ROS 2 types to your custom Java classes:
+Use `typeToClass` on `jros2GenTask` to map a ROS 2 type to a custom Java class:
 
 ```kotlin
 tasks.register<jros2GenTask>("generateMyMessages") {
-    packagePaths = listOf(
-        projectDir.resolve("my_interfaces").absolutePath
-    )
+    packagePaths = listOf(projectDir.resolve("my_interfaces").absolutePath)
     outputDir = sourceSets["main"].java.srcDirs.find { it.name == "java" }!!.absolutePath
-    
-    // Map Point32 type to custom implementation
     typeToClass = mapOf(
         "geometry_msgs/Point32" to "com.example.MyCustomPoint32"
     )
 }
 ```
 
-## Services and Actions
-
-Services (`.srv`) and actions (`.action`) are **not** generated by the jros2 plugin yet - use `.msg` files only.
-
 ## Complete Example
 
-See the [custom-message-class example](https://github.com/ihmcrobotics/jros2/tree/develop/examples/custom-message-class) in the jros2 repository for a complete working example.
+See [examples/custom-message-class](https://github.com/ihmcrobotics/jros2/tree/develop/examples/custom-message-class) in the repository.

@@ -1,7 +1,8 @@
-Publishers allow you to send data to [Subscriptions](https://github.com/ihmcrobotics/jros2/wiki/Creating-Subscriptions) on the same topic and domain ID.
+Publishers send data to [Subscriptions](Creating-Subscriptions) on the same topic and domain ID.
 
 ## Creating a ROS2Publisher
-Creating a ROS2Publisher requires a [ROS2Node](https://github.com/ihmcrobotics/jros2/wiki/Creating-Nodes) and [ROS2Topic](https://github.com/ihmcrobotics/jros2/wiki/Creating-Topics). The publisher is typed with the message type of the ROS2Topic.
+
+Creating a `ROS2Publisher` requires a [ROS2Node](Creating-Nodes) and a typed [ROS2Topic](Creating-Topics):
 
 ```java
 ROS2Node node = new ROS2Node("my_node");
@@ -10,106 +11,103 @@ ROS2Topic<std_msgs.Int32> topic = new ROS2Topic<>("/my_topic", std_msgs.Int32.cl
 ROS2Publisher<std_msgs.Int32> publisher = node.createPublisher(topic);
 ```
 
-## Creating a Publisher with QoS Profile
-You can specify a Quality of Service profile when creating a publisher:
+## Quality of Service (QoS)
+
+Specify a QoS profile when creating a publisher, or attach one to the `ROS2Topic` with `withQoS(...)`:
 
 ```java
 ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/my_topic", std_msgs.String_.class);
-ROS2QoSProfile qos = ROS2QoSProfile.BEST_EFFORT; // or DEFAULT, RELIABLE
-
-ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic, qos);
+ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic, ROS2QoSProfile.SENSOR_DATA);
 ```
 
-**Topic QoS (jros2 1.4.0+):** You can also attach a QoS profile to the topic itself with `withQoS()`. Publishers and subscriptions created from that topic use `topic.getQoS()` by default:
+`ROS2QoSProfile.DEFAULT` (and `new ROS2QoSProfile()`) is `RELIABLE`, `VOLATILE`, `KEEP_LAST(10)`, matching `rclcpp`.
+
+Available preset profiles (matching `rmw` presets):
+
+| Preset | History | Reliability | Durability |
+|---|---|---|---|
+| `DEFAULT`, `RELIABLE`, `SERVICES_DEFAULT` | `KEEP_LAST(10)` | `RELIABLE` | `VOLATILE` |
+| `BEST_EFFORT` | `KEEP_LAST(10)` | `BEST_EFFORT` | `VOLATILE` |
+| `SENSOR_DATA` | `KEEP_LAST(5)` | `BEST_EFFORT` | `VOLATILE` |
+| `PARAMETERS`, `PARAMETER_EVENTS` | `KEEP_LAST(1000)` | `RELIABLE` | `VOLATILE` |
+| `ROSOUT` | `KEEP_LAST(1000)` | `RELIABLE` | `TRANSIENT_LOCAL`, lifespan 10 s |
+| `CLOCK` | `KEEP_LAST(1)` | `BEST_EFFORT` | `VOLATILE` |
+| `SYSTEM_DEFAULT` | Fast-DDS defaults | Fast-DDS defaults | Fast-DDS defaults |
+
+Presets are immutable (calling setters on a preset throws `UnsupportedOperationException`). Copy a preset or construct a new profile to customize it:
 
 ```java
-ROS2Topic<std_msgs.String_> topic = new ROS2Topic<>("/my_topic", std_msgs.String_.class)
-    .withQoS(ROS2QoSProfile.BEST_EFFORT);
-
-ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic); // uses BEST_EFFORT
-```
-
-Available preset QoS profiles:
-- `ROS2QoSProfile.DEFAULT` - system defaults
-- `ROS2QoSProfile.RELIABLE` - reliable delivery
-- `ROS2QoSProfile.BEST_EFFORT` - best effort (typical for sensor streams)
-
-You can also build custom QoS profiles:
-
-```java
-ROS2QoSProfile customQos = new ROS2QoSProfile();
-customQos.reliability(ROS2QoSProfile.Reliability.BEST_EFFORT);
+ROS2QoSProfile customQos = new ROS2QoSProfile(ROS2QoSProfile.RELIABLE);
 customQos.durability(ROS2QoSProfile.Durability.TRANSIENT_LOCAL);
-customQos.history(ROS2QoSProfile.History.KEEP_LAST);
-customQos.depth(10);
+customQos.depth(20);
 
 ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic, customQos);
 ```
 
 ## Publishing a Message
-Publishing a message is as easy as creating an instance of the message and calling the publish method.
+
+Reuse a message instance across publishes to avoid allocations:
 
 ```java
-// Create the new message object and update the value inside of it
 std_msgs.Int32 msg = new std_msgs.Int32();
 msg.setData(123);
 
-// We can publish as many as we want
 for (int i = 0; i < 100; ++i)
-  publisher.publish(msg);
-```
-
-## Publishing from Multiple Threads
-All of the API in jros2 is designed to be thread safe. ROS2Publisher contains a synchronized write buffer, making it safe to call publish(msg) from multiple threads at any time and at any rate.
-
-## Subscriber Discovery
-
-### Waiting for a Subscriber
-
-You can wait for a subscriber to be discovered before publishing:
-
-```java
-ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic);
-
-// Wait up to 5000ms for a subscriber to be discovered
-boolean discovered = publisher.waitForSubscriber(5000);
-if (discovered) {
-    System.out.println("Subscriber found!");
-
-    std_msgs.String_ msg = new std_msgs.String_();
-    msg.setData("Hello!");
+{
     publisher.publish(msg);
-} else {
-    System.out.println("Timeout: No subscriber found");
 }
 ```
 
-### Discovery Callbacks
+Strings are serialized as UTF-8. Strings containing a NUL character (`\0`) cannot be serialized and throw `IllegalArgumentException` (matching `rclcpp`).
 
-Get notified when a subscriber is matched with your publisher:
+## Publishing from Multiple Threads
+
+`ROS2Publisher.publish(msg)` is thread-safe and serializes and writes under a `ReentrantLock`, so multiple threads can publish concurrently on the same publisher without allocation.
+
+## Subscriber Discovery
+
+### Waiting for a Subscription
+
+Wait up to a timeout (in milliseconds) for at least one matching subscription to be discovered:
 
 ```java
 ROS2Publisher<std_msgs.String_> publisher = node.createPublisher(topic);
 
-// Set callback that fires when a subscriber is discovered
-publisher.setOnPublicationMatchedCallback(() -> {
-    System.out.println("Subscriber discovered!");
-});
+boolean matched = publisher.waitForSubscription(5000);
+if (matched)
+{
+    std_msgs.String_ msg = new std_msgs.String_();
+    msg.setData("Hello!");
+    publisher.publish(msg);
+}
 ```
 
-**Note:** If a subscriber is already matched when you set the callback, it will fire immediately.
-
-### Checking Subscriber Status
-
-You can check how many subscribers are currently matched:
+### Checking Matched Subscriptions
 
 ```java
-int matchedSubscribers = publisher.getPublicationMatchedStatus();
-System.out.println("Currently matched with " + matchedSubscribers + " subscriber(s)");
+int matchedSubscriptions = publisher.getPublicationMatchedStatus();
+System.out.println("Currently matched with " + matchedSubscriptions + " subscription(s)");
+```
+
+## Publisher Statistics
+
+Message statistics (size, period, age) are disabled by default to keep the publish path lean. Enable them per publisher when needed:
+
+```java
+publisher.setStatisticsEnabled(true);
+
+Statistics stats = new Statistics();
+publisher.readMessageSizeStatistics(stats);
+System.out.println("Average size: " + stats.get(Statistics.StatisticDataType.AVERAGE) + " bytes");
+
+double avgPeriod = publisher.getMessagePeriod(Statistics.StatisticDataType.AVERAGE);
+publisher.resetStatistics();
 ```
 
 ## Destroying a ROS2Publisher
-A publisher is destroyed when the node used to create the publisher is closed. In most cases it is not necessary to explicitly destroy a publisher. However, in case you want to release the resources held by a publisher before closing the node, ROS2Node provides the destroyPublisher(publisher) method.
+
+Publishers are destroyed automatically when their `ROS2Node` is closed. To destroy a publisher earlier, call `node.destroyPublisher(publisher)`.
 
 ## Async API
-Want to publish at high rates with a non-blocking API? Try [AsyncROS2Node and AsyncROS2Publisher](https://github.com/ihmcrobotics/jros2/wiki/Non%E2%80%90blocking-and-Allocation-Free-API).
+
+For non-blocking, allocation-free publishing in real-time loops, see [Non-blocking and Allocation-Free API](https://github.com/ihmcrobotics/jros2/wiki/Non%E2%80%90blocking-and-Allocation-Free-API).
