@@ -184,7 +184,7 @@ With custom QoS, use the four-argument overload: `createSubscription(topic, call
 
 - Data callbacks run on the Fast-DDS receive thread by default. Pass an `Executor` (such as `ROS2CallbackExecutor`) via `ROS2NodeOptions.callbackExecutor(...)` to offload data callbacks to your own worker thread(s).
 - From inside a callback you may publish, destroy publishers/subscriptions, and close nodes or contexts (`close()` finishes native teardown on a background thread after the callback returns).
-- Creating a publisher or subscription on the **same participant** (same node or same `ROS2Context`) from a callback running on a Fast-DDS thread throws `IllegalStateException` instead of deadlocking Fast-DDS. Use a `callbackExecutor` if a data callback must create endpoints on that participant.
+- Creating a publisher or subscription on the **same participant** (same node or same `ROS2Context`) -- or, with [intraprocess delivery](Intraprocess-Delivery) enabled, on the publishing participant whose `publish()` invoked the callback synchronously -- from a callback running inline throws `IllegalStateException` instead of deadlocking Fast-DDS. Use a `callbackExecutor` if a data callback must create endpoints on that participant.
 - On Android, dispatch UI updates from callbacks using `runOnUiThread(...)`.
 
 ## Destroying a ROS2Subscription
