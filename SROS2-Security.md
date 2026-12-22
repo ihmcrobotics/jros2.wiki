@@ -29,7 +29,7 @@ All SROS2 settings can also be passed as Java system properties (`ros.security.e
 - **Enclave**: defaults to `/`. Set per node/context via `ROS2NodeOptions.enclave("/my/enclave")`. `ROS_SECURITY_ENCLAVE_OVERRIDE` overrides the enclave directory lookup.
 - **`Enforce`**: fails closed with `IllegalStateException` if the keystore or any required file is missing, or if the loaded native libraries lack DDS-Security.
 - **`Permissive`** (default when `ROS_SECURITY_STRATEGY` is unset): logs a warning and falls back to running unsecured if security cannot be enabled.
-- **Permissions**: keystore permissions must grant the ROS 2 domain ID, topic names (`rt/...`), and `ros_discovery_info`.
+- **Permissions**: keystore permissions must grant the ROS 2 domain ID, topic names (`rt/...`), service topics (`rq/...Request`, `rr/...Reply` when using services, parameters, or actions), and `ros_discovery_info`.
 
 ## ROS 2 Distro Interoperability
 

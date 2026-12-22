@@ -46,7 +46,7 @@ if (subscription.read(msg))
 
 ## Quality of Service (QoS)
 
-`ROS2QoSProfile.DEFAULT` is `RELIABLE`, `VOLATILE`, `KEEP_LAST(10)` for subscriptions as well as publishers (matching `rclcpp`). A `RELIABLE` subscription will **not** receive from `BEST_EFFORT` publishers (such as most camera and sensor drivers) -- pass `ROS2QoSProfile.SENSOR_DATA` or `ROS2QoSProfile.BEST_EFFORT` for those:
+`ROS2QoSProfile.DEFAULT` is `RELIABLE`, `VOLATILE`, `KEEP_LAST(10)` for subscriptions as well as publishers (matching `rclcpp`). A `RELIABLE` subscription will **not** receive from `BEST_EFFORT` publishers (such as most camera and sensor drivers); pass `ROS2QoSProfile.SENSOR_DATA` or `ROS2QoSProfile.BEST_EFFORT` for those:
 
 ```java
 ROS2Topic<sensor_msgs.Image> topic = new ROS2Topic<>("/camera/image_raw", sensor_msgs.Image.class);
@@ -82,7 +82,7 @@ node.createSubscription(topic, reader -> {
 ```
 
 ### Read message and `SampleInfo` metadata (allocation-free)
-Use `SampleInfo` to read source/reception timestamps and sample metadata. Close `SampleInfo` when you are done with it:
+Use `SampleInfo` to read source/reception timestamps, sample states, and RTPS sample identities (`getSampleIdentity`, `getRelatedSampleIdentity`). Close `SampleInfo` when you are done with it:
 
 ```java
 std_msgs.String_ reusableMsg = new std_msgs.String_();
@@ -183,8 +183,8 @@ With custom QoS, use the four-argument overload: `createSubscription(topic, call
 ## Threading and Callback Rules
 
 - Data callbacks run on the Fast-DDS receive thread by default. Pass an `Executor` (such as `ROS2CallbackExecutor`) via `ROS2NodeOptions.callbackExecutor(...)` to offload data callbacks to your own worker thread(s).
-- From inside a callback you may publish, destroy publishers/subscriptions, and close nodes or contexts (`close()` finishes native teardown on a background thread after the callback returns).
-- Creating a publisher or subscription on the **same participant** (same node or same `ROS2Context`) -- or, with [intraprocess delivery](Intraprocess-Delivery) enabled, on the publishing participant whose `publish()` invoked the callback synchronously -- from a callback running inline throws `IllegalStateException` instead of deadlocking Fast-DDS. Use a `callbackExecutor` if a data callback must create endpoints on that participant.
+- From inside a callback you may publish, destroy endpoints (publishers, subscriptions, services, clients, actions), and close nodes or contexts (`close()` finishes native teardown on a background thread after the callback returns).
+- Creating an endpoint (publisher, subscription, service, client, or action) on the **same participant** (same node or same `ROS2Context`), or on the publishing participant whose `publish()` invoked the callback synchronously under [intraprocess delivery](Intraprocess-Delivery), from an inline callback throws `IllegalStateException` instead of deadlocking Fast-DDS. Use a `callbackExecutor` if a callback must create endpoints on that participant.
 - On Android, dispatch UI updates from callbacks using `runOnUiThread(...)`.
 
 ## Destroying a ROS2Subscription

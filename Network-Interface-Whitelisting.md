@@ -1,6 +1,6 @@
 # Network Interface Whitelisting
 
-Network interface whitelisting restricts ROS 2 communication to specific network interfaces or IP addresses. This is useful in multi-network environments, for isolating networks, or in Docker containers.
+Network interface whitelisting restricts ROS 2 UDPv4 traffic to specific network interfaces, IPv4 addresses, or subnets.
 
 For ROS 2-style host discovery controls (`LOCALHOST`, `SUBNET`, `OFF`, static peers), see `ROS_AUTOMATIC_DISCOVERY_RANGE` and `ROS_STATIC_PEERS` in [jros2 Settings](jros2-Settings).
 

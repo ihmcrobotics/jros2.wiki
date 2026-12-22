@@ -1,4 +1,4 @@
-jros2 provides multiple ways to configure ROS 2, discovery, shared-memory, SROS2, and native-loader settings without requiring a ROS 2 installation.
+Configure ROS 2, discovery, shared-memory, SROS2, and native-loader settings programmatically, via system properties, via environment variables, or via `jros2.properties`.
 
 ## Configuration Priority
 
@@ -38,7 +38,7 @@ Settings are resolved in this order (first match wins):
 | Load native libraries directly from a directory (without copying) | `jros2.native.path` | `JROS2_NATIVE_PATH` |
 | Base directory for extracted native libraries | `jros2.native.extract.dir` | `JROS2_NATIVE_EXTRACT_DIR` |
 | Override detected platform directory (e.g. `linux-musl-arm64`) | `jros2.native.platform` | - |
-| Force ABI v1 copying paths even with ABI v2 natives | `jros2.native.forceAbiV1` | - |
+| Force ABI v1 copying paths for pub/sub even with ABI v2/v3 natives | `jros2.native.forceAbiV1` | - |
 
 By default, jros2 extracts the current platform's native libraries once to `<java.io.tmpdir>/jros2-natives-<user>/<platform>-<hash>/` and reuses that cache across runs (falling back to `~/.cache/jros2` if the temp directory is mounted `noexec`).
 

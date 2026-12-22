@@ -1,12 +1,12 @@
 # Android Support
 
-jros2 provides Android support via the `us.ihmc:jros2-android` AAR, allowing you to create ROS 2 nodes, publishers, and subscriptions directly in Android apps.
+`us.ihmc:jros2-android` is an Android AAR for creating ROS 2 nodes, publishers, subscriptions, services, parameters, and actions in Android apps.
 
 ## Requirements
 
 - **Android API Level**: Minimum SDK 26 (Android 8.0), Compile SDK 35
 - **Architectures**: `arm64-v8a`, `armeabi-v7a`, and `x86_64` (64-bit libraries are aligned for 16 KB memory pages)
-- **Java Version**: Java 17 with core library desugaring
+- **Java Version**: Java 17
 - **Gradle**: 8.0+ (tested with Gradle 9.4.1)
 - **Android Gradle Plugin**: 8.0+
 
@@ -43,7 +43,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        isCoreLibraryDesugaringEnabled = true
     }
 
     packaging {
@@ -55,7 +54,6 @@ android {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("us.ihmc:jros2-android:1.5.1") // Replace with latest version
 }
 ```
@@ -149,7 +147,7 @@ public class MainActivity extends AppCompatActivity {
 ## Android-Specific Notes
 
 - **Transport**: Without custom transports or an interface whitelist, jros2 uses UDPv4 only on Android (no shared-memory transport).
-- **Threading**: Subscription callbacks run on background threads -- use `runOnUiThread(...)` for UI updates. If you configure `ROS_STATIC_PEERS` with hostnames, create the node off the main thread (DNS resolution runs on node creation) or use IPv4 addresses.
+- **Threading**: Subscription and service callbacks run on background threads; use `runOnUiThread(...)` for UI updates. If you configure `ROS_STATIC_PEERS` with hostnames, create the node off the main thread (DNS resolution runs on node creation) or use IPv4 addresses.
 - **SROS2 / DDS-Security**: The bundled Android native libraries include DDS-Security. Copy your keystore into app storage and set the properties before creating nodes:
   ```java
   System.setProperty("ros.security.enable", "true");
@@ -161,5 +159,5 @@ public class MainActivity extends AppCompatActivity {
 
 ## Troubleshooting
 
-- **UnsatisfiedLinkError**: ensure your ABI filter includes `arm64-v8a`, `armeabi-v7a`, or `x86_64`, and core library desugaring is enabled.
+- **UnsatisfiedLinkError**: ensure your ABI filter includes `arm64-v8a`, `armeabi-v7a`, or `x86_64`.
 - **Discovery issues**: hold `ROS2Android.acquireMulticastLock(context)`, verify both devices are on the same network and domain ID, and check router multicast/AP isolation settings (or configure `ROS_STATIC_PEERS`).

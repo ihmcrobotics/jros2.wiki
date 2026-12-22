@@ -30,6 +30,7 @@ Available preset profiles (matching `rmw` presets):
 | `BEST_EFFORT` | `KEEP_LAST(10)` | `BEST_EFFORT` | `VOLATILE` |
 | `SENSOR_DATA` | `KEEP_LAST(5)` | `BEST_EFFORT` | `VOLATILE` |
 | `PARAMETERS`, `PARAMETER_EVENTS` | `KEEP_LAST(1000)` | `RELIABLE` | `VOLATILE` |
+| `ACTION_STATUS_DEFAULT` | `KEEP_LAST(1)` | `RELIABLE` | `TRANSIENT_LOCAL` |
 | `ROSOUT` | `KEEP_LAST(1000)` | `RELIABLE` | `TRANSIENT_LOCAL`, lifespan 10 s |
 | `CLOCK` | `KEEP_LAST(1)` | `BEST_EFFORT` | `VOLATILE` |
 | `SYSTEM_DEFAULT` | Fast-DDS defaults | Fast-DDS defaults | Fast-DDS defaults |
@@ -91,7 +92,7 @@ System.out.println("Currently matched with " + matchedSubscriptions + " subscrip
 
 ## Publisher Statistics
 
-Message statistics (size, period, age) are disabled by default to keep the publish path lean. Enable them per publisher when needed:
+Message statistics (size, period, age) are disabled by default. Enable them per publisher when needed:
 
 ```java
 publisher.setStatisticsEnabled(true);

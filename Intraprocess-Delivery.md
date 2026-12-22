@@ -12,8 +12,9 @@ When enabled, jros2 configures Fast-DDS in `USER_DATA_ONLY` mode:
 - Zero transport overhead (large messages such as images are handed directly to subscriptions without extra copies)
 
 ## Caveats
-- **`publish()` blocks while inline subscription callbacks run** (unless the subscription's node uses a `callbackExecutor` or the publisher is an `AsyncROS2Publisher`). Creating a publisher or subscription on either the subscribing or publishing participant from such an inline callback throws `IllegalStateException` to avoid Fast-DDS deadlocks; use a `callbackExecutor` if a data callback must create endpoints on those participants.
+- **`publish()` blocks while inline callbacks run** (unless the receiving node uses a `callbackExecutor` or the publisher is an `AsyncROS2Publisher`). Creating an endpoint (publisher, subscription, service, client, or action) on either the receiving or publishing participant from such an inline callback throws `IllegalStateException` to avoid Fast-DDS deadlocks; use a `callbackExecutor` if a callback must create endpoints on those participants.
 - **Process-wide setting**: intraprocess delivery is read once when jros2 loads and applies to every participant in the JVM; it cannot be toggled per node.
+- Services, parameters, and actions also work with intraprocess delivery enabled.
 
 **Intraprocess delivery is disabled by default** (except when the `GITHUB_ACTIONS` environment variable is set) so `publish()` does not block unexpectedly in control loops.
 

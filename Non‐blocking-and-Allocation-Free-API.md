@@ -30,7 +30,7 @@ boolean queued = publisher.offer(msg);
 long dropped = publisher.getDroppedMessageCount();
 ```
 
-Queue memory scales as roughly `queueCapacity * message_size`, so use small capacities for large messages such as camera images.
+Queue memory scales as roughly `queueCapacity * message_size`, so use small capacities for large messages such as camera images. `AsyncROS2Node` also supports services, parameters, and actions (their internal DDS writes remain synchronous).
 
 ### How It Works
 
