@@ -54,7 +54,7 @@ android {
 }
 
 dependencies {
-    implementation("us.ihmc:jros2-android:1.5.1") // Replace with latest version
+    implementation("us.ihmc:jros2-android:1.6.0") // Replace with latest version
 }
 ```
 

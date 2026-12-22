@@ -37,7 +37,7 @@ dependencyResolutionManagement {
 ```kotlin
 plugins {
     id("java")
-    id("us.ihmc.jros2.generator") version "1.5.1" // Use latest version
+    id("us.ihmc.jros2.generator") version "1.6.0" // Use latest version
 }
 ```
 

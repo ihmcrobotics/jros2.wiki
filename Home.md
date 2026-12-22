@@ -40,7 +40,7 @@ Add the repository in `pom.xml`:
   <dependency>
     <groupId>us.ihmc</groupId>
     <artifactId>jros2</artifactId>
-    <version>1.5.1</version>  <!-- or latest from IHMC Maven -->
+    <version>1.6.0</version>  <!-- or latest from IHMC Maven -->
   </dependency>
 </dependencies>
 ```
@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2:1.5.1")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2:1.6.0")  // or latest from IHMC Maven
 }
 ```
 
@@ -85,7 +85,7 @@ dependencyResolutionManagement {
 Then add the dependency in `build.gradle.kts`:
 ```kotlin
 dependencies {
-  implementation("us.ihmc:jros2-android:1.5.1")  // or latest from IHMC Maven
+  implementation("us.ihmc:jros2-android:1.6.0")  // or latest from IHMC Maven
 }
 ```
 
